@@ -1,0 +1,4202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes" />
+<meta name="theme-color" content="#0a0606" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
+<title>BURNED</title>
+<link rel="icon" href="LOGO.png" type="image/png" sizes="any" />
+<link rel="apple-touch-icon" href="LOGO.png" />
+<meta name="description" content="40% 空 · 32% 庄家优势 · PvE vs 金库 · PvP vs 玩家 · Chainlink VRF · 烧或者被烧" />
+<meta property="og:title" content="BURNED · The On-Chain Incinerator" />
+<meta property="og:description" content="Burn or be burned. The on-chain roulette where 30% of every bet is incinerated forever." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@500;700;900&family=JetBrains+Mono:wght@300;400;600;800&family=VT323&family=Special+Elite&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+  :root {
+    /* ─── Void · the deep black with warm undertone ─── */
+    --void:        #0a0606;
+    --void-2:      #120a07;
+    --void-3:      #1a0e08;
+    --void-4:      #261509;
+
+    /* ─── Coal & Ash · structural surfaces ─── */
+    --char:        #1f1108;
+    --coal:        #2a1a10;
+    --ash:         #4a3a2e;
+    --ash-bright:  #6b574a;
+
+    /* ─── Rust & Ember · dried blood, signal flame ─── */
+    --rust:        #6b2818;
+    --rust-deep:   #401006;
+    --ember:       #c93410;
+    --ember-soft:  #a02c0e;
+    --ember-glow:  rgba(201, 52, 16, 0.35);
+
+    /* ─── Molten · live, dangerous, peak heat ─── */
+    --molten:      #ff5018;
+    --molten-glow: rgba(255, 80, 24, 0.45);
+
+    /* ─── Magnesium · white-hot, JACKPOT ─── */
+    --magnesium:   #fff5e8;
+    --mag-warm:    #ffd9a6;
+
+    /* ─── Bone & Smoke · text ─── */
+    --bone:        #e8d8c4;
+    --bone-2:      #c9b896;
+    --smoke:       #8a7e6f;
+    --smoke-dim:   #5d544a;
+    --smoke-faint: #3a3128;
+
+    /* ─── Lines / borders ─── */
+    --line:        #2e1f12;
+    --line-bright: #4a3322;
+    --line-rust:   rgba(201, 52, 16, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 40% at 50% 0%, rgba(201, 52, 16, 0.18), transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 80%, rgba(255, 80, 24, 0.08), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 10% 60%, rgba(107, 40, 24, 0.10), transparent 60%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow-x: hidden;
+  }
+  /* Heat noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.3 0 0 0 0 0.05 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+    mix-blend-mode: overlay;
+    opacity: 0.25;
+  }
+  /* Floating embers */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 12% 95%, var(--ember) 0.5px, transparent 1.5px),
+      radial-gradient(circle at 28% 82%, var(--molten) 0.5px, transparent 2px),
+      radial-gradient(circle at 47% 88%, var(--ember) 0.5px, transparent 1.5px),
+      radial-gradient(circle at 65% 91%, var(--molten) 0.5px, transparent 2px),
+      radial-gradient(circle at 78% 78%, var(--ember) 0.5px, transparent 1.5px),
+      radial-gradient(circle at 92% 86%, var(--molten) 0.5px, transparent 2px);
+    background-size: 100% 100%;
+    pointer-events: none; z-index: 0;
+    animation: emberRise 14s linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes emberRise {
+    0% { transform: translateY(0) translateX(0); opacity: 0.6; }
+    50% { opacity: 0.3; }
+    100% { transform: translateY(-30vh) translateX(2vw); opacity: 0; }
+  }
+
+  #app { position: relative; z-index: 1; max-width: 1480px; margin: 0 auto; padding: 24px 24px 100px; }
+
+  /* ============ CA Banner (top, sticky-ish) ============ */
+  .ca-banner {
+    background: linear-gradient(90deg, var(--rust-deep) 0%, var(--char) 50%, var(--rust-deep) 100%);
+    border: 1px solid var(--line-rust);
+    border-radius: 4px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    box-shadow: 0 0 20px rgba(201, 52, 16, 0.15) inset;
+  }
+  .ca-banner .label {
+    color: var(--ember);
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700; letter-spacing: 0.15em; font-size: 14px;
+  }
+  .ca-banner .addr {
+    color: var(--bone);
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--void);
+    padding: 4px 10px;
+    border: 1px solid var(--line-bright);
+    border-radius: 3px;
+    word-break: break-all;
+    user-select: all;
+  }
+  .ca-banner .copy-btn, .ca-banner .ext-btn {
+    background: transparent;
+    border: 1px solid var(--ember-soft);
+    color: var(--ember);
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .ca-banner .copy-btn:hover, .ca-banner .ext-btn:hover {
+    background: var(--ember-soft);
+    color: var(--magnesium);
+    box-shadow: 0 0 12px var(--ember-glow);
+  }
+
+  /* ============ Header ============ */
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 24px; margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand .mark {
+    width: 56px; height: 56px;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--void-2);
+    border: 2px solid var(--ember);
+    border-radius: 12px;
+    display: grid; place-items: center;
+    box-shadow: 0 0 24px var(--ember-glow);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .brand .mark img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+    padding: 4px;
+    pointer-events: none;
+  }
+  .brand .text { display: flex; flex-direction: column; }
+  .brand .name {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900; font-size: 30px;
+    color: var(--bone);
+    letter-spacing: 0.06em; line-height: 1;
+    text-shadow: 0 0 14px var(--ember-glow);
+  }
+  .brand .name .accent { color: var(--ember); }
+  .brand .sub {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke); font-size: 11px;
+    margin-top: 4px; letter-spacing: 0.18em;
+  }
+
+  .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    background: transparent;
+    border: 1px solid var(--ash);
+    color: var(--bone);
+    padding: 10px 18px;
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700; letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-transform: uppercase;
+    font-size: 13px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover {
+    border-color: var(--ember);
+    color: var(--magnesium);
+    background: var(--rust-deep);
+    box-shadow: 0 0 16px var(--ember-glow), inset 0 0 8px rgba(255, 80, 24, 0.15);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: linear-gradient(180deg, var(--ember) 0%, var(--rust) 100%);
+    border-color: var(--molten);
+    color: var(--magnesium);
+    box-shadow: 0 0 20px var(--ember-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .btn.primary:hover {
+    background: linear-gradient(180deg, var(--molten) 0%, var(--ember) 100%);
+    box-shadow: 0 0 30px var(--molten-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .btn.danger {
+    border-color: var(--ember-soft);
+    color: var(--ember);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .wallet-btn {
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+  }
+  .wallet-status {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: var(--smoke);
+    padding: 6px 12px;
+    border-left: 2px solid var(--ash);
+    line-height: 1;
+  }
+  .wallet-status.connected { color: var(--ember); border-left-color: var(--ember); }
+  .wallet-status .dot {
+    display: inline-block; width: 7px; height: 7px;
+    background: var(--smoke); border-radius: 50%;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .wallet-status.connected .dot {
+    background: var(--ember);
+    box-shadow: 0 0 8px var(--ember-glow);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+  }
+
+  /* ============ Hero ============ */
+  .hero {
+    padding: 48px 0 56px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-banner-img {
+    display: block;
+    width: 100%;
+    max-width: 920px;
+    height: auto;
+    margin: 0 auto 28px;
+    position: relative;
+    z-index: 1;
+    border-radius: 6px;
+    border: 1px solid var(--line-bright);
+    box-shadow:
+      0 0 0 1px rgba(201, 52, 16, 0.12),
+      0 12px 48px rgba(0, 0, 0, 0.45),
+      0 0 40px rgba(201, 52, 16, 0.15);
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, var(--ember-glow), transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: clamp(56px, 9vw, 128px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    position: relative;
+    color: var(--bone);
+    text-shadow:
+      0 0 30px var(--ember-glow),
+      0 0 60px rgba(255, 80, 24, 0.2);
+  }
+  .hero h1 .ember { color: var(--ember); }
+  .hero h1 .magnesium {
+    color: var(--magnesium);
+    text-shadow: 0 0 20px var(--magnesium), 0 0 40px var(--molten);
+  }
+  .hero .tagline {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: clamp(13px, 1.4vw, 16px);
+    letter-spacing: 0.3em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero .desc {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--bone-2);
+    font-size: 14px;
+    max-width: 640px;
+    margin: 0 auto 32px;
+    line-height: 1.8;
+  }
+  .hero .desc .highlight {
+    color: var(--ember);
+    font-weight: 600;
+  }
+
+  /* ============ Stats Row ============ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: linear-gradient(180deg, var(--char) 0%, var(--void-3) 100%);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+    opacity: 0.6;
+  }
+  .stat-card .label {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-card .value {
+    font-family: 'VT323', monospace;
+    font-size: 32px;
+    color: var(--ember);
+    line-height: 1;
+    text-shadow: 0 0 12px var(--ember-glow);
+  }
+  .stat-card.burned .value { color: var(--molten); text-shadow: 0 0 18px var(--molten-glow); }
+  .stat-card.divs .value { color: var(--magnesium); text-shadow: 0 0 12px var(--mag-warm); }
+  .stat-card .unit {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--smoke);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  /* ============ Mode Tabs ============ */
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mode-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--smoke);
+    padding: 18px 12px;
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .mode-tab:hover { color: var(--bone-2); background: var(--void-3); }
+  .mode-tab.active {
+    color: var(--ember);
+    border-bottom-color: var(--ember);
+    background: linear-gradient(180deg, transparent 60%, var(--rust-deep) 100%);
+  }
+  .mode-tab .tab-sub {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--smoke);
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+    text-transform: none;
+    font-weight: 400;
+  }
+
+  /* ============ Wheel Stage ============ */
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 32px;
+    margin-bottom: 40px;
+    align-items: start;
+  }
+  .stage-main {
+    background: linear-gradient(180deg, var(--char) 0%, var(--void) 100%);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-main::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  }
+
+  /* The Wheel */
+  .wheel-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+  }
+  .wheel-svg {
+    width: 100%; height: 100%;
+    display: block;
+    filter: drop-shadow(0 0 40px rgba(201, 52, 16, 0.25));
+  }
+  .wheel-pointer {
+    position: absolute;
+    top: -4px; left: 50%;
+    transform: translateX(-50%);
+    width: 36px; height: 56px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .wheel-pointer svg { width: 100%; height: 100%; }
+  .wheel-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28%; height: 28%;
+    background: radial-gradient(circle at 50% 30%, var(--molten), var(--ember) 40%, var(--rust) 80%, var(--char) 100%);
+    border: 2px solid var(--ember);
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 0 30px var(--ember-glow), inset 0 -8px 20px rgba(0,0,0,0.4);
+    z-index: 4;
+  }
+  .wheel-center .center-label {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: clamp(20px, 3.5vw, 36px);
+    color: var(--magnesium);
+    text-shadow: 0 0 12px var(--magnesium), 0 0 24px var(--molten);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .wheel-center .center-sub {
+    font-family: 'VT323', monospace;
+    font-size: clamp(10px, 1.5vw, 14px);
+    color: var(--magnesium);
+    margin-top: 4px;
+    opacity: 0.85;
+    letter-spacing: 0.1em;
+  }
+  .wheel-rotor {
+    position: absolute; inset: 0;
+    transition: transform 4.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transform-origin: 50% 50%;
+  }
+
+  /* Bet panel */
+  .bet-panel {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .bet-input-wrap {
+    display: flex; flex-direction: column;
+  }
+  .bet-input-wrap label {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .bet-input-row {
+    display: flex; align-items: stretch; gap: 0;
+  }
+  .bet-input {
+    flex: 1;
+    background: var(--void);
+    border: 1px solid var(--ash);
+    border-right: none;
+    color: var(--magnesium);
+    padding: 14px 16px;
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    border-radius: 3px 0 0 3px;
+    outline: none;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+    width: 100%;
+    min-width: 0;
+  }
+  .bet-input::-webkit-outer-spin-button,
+  .bet-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .bet-input:focus { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember); }
+  .bet-input-suffix {
+    background: var(--coal);
+    border: 1px solid var(--ash);
+    border-radius: 0 3px 3px 0;
+    color: var(--bone-2);
+    padding: 0 14px;
+    display: flex; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .bet-quick-row {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .bet-quick-btn {
+    flex: 1;
+    background: var(--void-2);
+    border: 1px solid var(--line-bright);
+    color: var(--bone-2);
+    padding: 6px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+  }
+  .bet-quick-btn:hover {
+    border-color: var(--ember);
+    color: var(--ember);
+    background: var(--rust-deep);
+  }
+  .bet-info-row {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+    display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  .bet-info-row .info-item .info-val {
+    color: var(--bone); font-weight: 600;
+    font-family: 'VT323', monospace; font-size: 14px;
+  }
+  .spin-btn {
+    padding: 18px 32px;
+    font-size: 18px;
+    min-width: 180px;
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    align-self: stretch;
+  }
+
+  /* Side panel */
+  .side-panel {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel {
+    background: var(--char);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; bottom: 0; width: 2px;
+    background: linear-gradient(180deg, var(--ember), transparent);
+  }
+  .panel-title {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ember);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .panel-row .k { color: var(--smoke); }
+  .panel-row .v {
+    color: var(--bone);
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+  }
+  .panel-row .v.ember { color: var(--ember); }
+  .panel-row .v.magnesium { color: var(--magnesium); }
+
+  /* ============ Prize Table ============ */
+  .prize-table {
+    background: var(--void-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .prize-table-head {
+    background: linear-gradient(180deg, var(--char), var(--void));
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .prize-table-head .title {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ember);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .prize-table-head .ev {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: var(--smoke);
+  }
+  .prize-table-head .ev .num {
+    color: var(--ember); font-weight: 600;
+  }
+  .prize-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 0;
+  }
+  .prize-cell {
+    padding: 14px 6px;
+    text-align: center;
+    border-right: 1px solid var(--line);
+    transition: background 0.2s;
+  }
+  .prize-cell:last-child { border-right: none; }
+  .prize-cell:hover { background: var(--rust-deep); }
+  .prize-cell .mult {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .prize-cell .prob {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--smoke);
+  }
+  /* Tier-specific colors */
+  .prize-cell[data-tier="0"] { background: var(--void); }
+  .prize-cell[data-tier="0"] .mult { color: var(--ash-bright); font-family: 'Special Elite', monospace; font-size: 14px; }
+  .prize-cell[data-tier="1"] .mult { color: var(--rust); }
+  .prize-cell[data-tier="2"] .mult { color: var(--ember-soft); }
+  .prize-cell[data-tier="3"] .mult { color: var(--ember); }
+  .prize-cell[data-tier="4"] .mult { color: var(--ember); }
+  .prize-cell[data-tier="5"] .mult { color: var(--molten); }
+  .prize-cell[data-tier="6"] .mult { color: var(--molten); }
+  .prize-cell[data-tier="7"] .mult { color: var(--mag-warm); }
+  .prize-cell[data-tier="8"] .mult { color: var(--mag-warm); }
+  .prize-cell[data-tier="9"] .mult { color: var(--magnesium); }
+  .prize-cell[data-tier="10"] .mult { color: var(--magnesium); text-shadow: 0 0 8px var(--mag-warm); }
+  .prize-cell[data-tier="11"] .mult { color: var(--magnesium); text-shadow: 0 0 8px var(--magnesium); }
+  .prize-cell[data-tier="12"] .mult {
+    color: var(--magnesium);
+    text-shadow: 0 0 14px var(--magnesium), 0 0 28px var(--molten);
+    font-size: 28px;
+  }
+
+  /* ============ Section Headers ============ */
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin: 40px 0 24px;
+  }
+  .section-header h2 {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    color: var(--bone);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .section-header h2 .accent { color: var(--ember); }
+  .section-header .rule {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--ember), transparent);
+  }
+
+  /* ============ PvP Room List ============ */
+  .pvp-controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: end;
+  }
+  .pvp-rooms {
+    background: var(--void-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pvp-rooms-head {
+    background: var(--char);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 60px 1.5fr 1fr 1fr auto;
+    gap: 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .pvp-room {
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 60px 1.5fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .pvp-room:last-child { border-bottom: none; }
+  .pvp-room:hover { background: var(--rust-deep); }
+  .pvp-room.mine { background: linear-gradient(90deg, rgba(255, 80, 24, 0.08), transparent); }
+  .pvp-room .room-id {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--ember);
+  }
+  .pvp-room .creator {
+    color: var(--bone-2);
+    font-size: 12px;
+  }
+  .pvp-room .amount {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--magnesium);
+  }
+  .pvp-room .amount-prize {
+    font-size: 11px;
+    color: var(--smoke);
+    margin-top: 2px;
+  }
+  .pvp-room .age {
+    color: var(--smoke);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+  }
+  .pvp-empty {
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--smoke);
+    font-family: 'Special Elite', monospace;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ============== Live Activity Feed ============== */
+  .live-activity {
+    background: var(--char);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-top: 28px;
+    overflow: hidden;
+    position: relative;
+  }
+  .live-activity::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--ember), var(--molten), transparent);
+    opacity: 0.7;
+  }
+  .activity-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--coal);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .activity-head .title {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+    color: var(--ember);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .activity-head .pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--molten);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--molten);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+  .activity-filters {
+    display: flex;
+    gap: 4px;
+  }
+  .activity-filters .filter-btn {
+    background: var(--void-2);
+    color: var(--bone-2);
+    border: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+  }
+  .activity-filters .filter-btn:hover {
+    border-color: var(--ash-bright);
+    color: var(--bone);
+  }
+  .activity-filters .filter-btn.active {
+    background: var(--ember);
+    color: var(--magnesium);
+    border-color: var(--ember);
+    box-shadow: 0 0 12px var(--ember-glow);
+  }
+  .activity-list {
+    max-height: 420px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .activity-list::-webkit-scrollbar { width: 6px; }
+  .activity-list::-webkit-scrollbar-track { background: var(--void-2); }
+  .activity-list::-webkit-scrollbar-thumb { background: var(--ash); border-radius: 3px; }
+  .activity-item {
+    display: grid;
+    grid-template-columns: 36px 1fr auto auto;
+    gap: 12px;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    animation: slideIn 0.5s ease-out;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: rgba(201, 52, 16, 0.04); }
+  .activity-item.new { background: rgba(255, 80, 24, 0.08); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .activity-item .icon {
+    font-size: 18px;
+    text-align: center;
+    line-height: 1;
+  }
+  .activity-item .text {
+    color: var(--bone);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .activity-item .text .addr {
+    color: var(--mag-warm);
+    font-weight: 600;
+  }
+  .activity-item .text .ember-text {
+    color: var(--ember);
+    font-weight: 800;
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    letter-spacing: 0.06em;
+  }
+  .activity-item .text .void-text {
+    color: var(--ash);
+    font-weight: 700;
+  }
+  .activity-item .amt {
+    color: var(--bone-2);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .activity-item .amt.win { color: var(--molten); }
+  .activity-item .amt.burn { color: var(--ember); }
+  .activity-item .time {
+    color: var(--smoke);
+    font-size: 11px;
+    font-family: 'Special Elite', monospace;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .activity-empty {
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--smoke);
+    letter-spacing: 0.18em;
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+  }
+
+  .accept-btn, .cancel-btn {
+    padding: 8px 16px;
+    font-size: 12px;
+    min-width: auto;
+  }
+  .accept-btn {
+    background: linear-gradient(180deg, var(--ember) 0%, var(--rust) 100%);
+    border-color: var(--molten);
+    color: var(--magnesium);
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    border: 1px solid var(--ember);
+    border-radius: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .accept-btn:hover { background: linear-gradient(180deg, var(--molten), var(--ember)); }
+  .cancel-btn {
+    background: transparent;
+    border: 1px solid var(--ash);
+    color: var(--smoke);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+  .cancel-btn:hover:not(:disabled) {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+  .cancel-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ============ Dashboard / Claim Cards ============ */
+  .claim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .claim-card {
+    background: linear-gradient(180deg, var(--char) 0%, var(--void) 100%);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .claim-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--ember), var(--molten), transparent);
+  }
+  .claim-card.has-amount {
+    border-color: var(--ember);
+    box-shadow: 0 0 24px var(--ember-glow);
+  }
+  .claim-card .claim-label {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .claim-card .claim-amount {
+    font-family: 'VT323', monospace;
+    font-size: 42px;
+    color: var(--magnesium);
+    line-height: 1;
+    text-shadow: 0 0 16px var(--ember-glow);
+    margin-bottom: 12px;
+  }
+  .claim-card .claim-amount.zero { color: var(--smoke); text-shadow: none; }
+  .claim-card .claim-unit {
+    font-size: 14px;
+    color: var(--bone-2);
+    margin-left: 6px;
+  }
+  .claim-card .claim-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--smoke);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+
+  /* ============ Loser Pool Banner ============ */
+  .loser-banner {
+    background: linear-gradient(135deg, var(--rust-deep) 0%, var(--char) 100%);
+    border: 1px solid var(--ember-soft);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex; gap: 18px; align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .loser-banner::before {
+    content: ''; position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 0% 50%, var(--ember-glow), transparent 60%);
+    pointer-events: none;
+  }
+  .loser-banner .icon {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    color: var(--ember);
+    text-shadow: 0 0 20px var(--ember-glow);
+    line-height: 1;
+  }
+  .loser-banner .text { flex: 1; position: relative; }
+  .loser-banner .title {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--magnesium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .loser-banner .desc {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--bone-2);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .loser-banner .desc .highlight { color: var(--ember); font-weight: 600; }
+  .loser-banner .stats {
+    text-align: right;
+    position: relative;
+  }
+  .loser-banner .stats .pool {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    color: var(--magnesium);
+    line-height: 1;
+  }
+  .loser-banner .stats .heads {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+    margin-top: 4px;
+  }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--char);
+    border: 1px solid var(--ember);
+    border-left-width: 4px;
+    color: var(--bone);
+    padding: 14px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    border-radius: 3px;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 16px var(--ember-glow);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .toast.error { border-color: var(--ember); border-left-color: var(--molten); }
+  .toast.success { border-color: var(--magnesium); border-left-color: var(--mag-warm); color: var(--magnesium); }
+
+  /* ============ Modal ============ */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(10, 6, 6, 0.85);
+    backdrop-filter: blur(6px);
+    z-index: 9000;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--char);
+    border: 1px solid var(--ember);
+    border-radius: 6px;
+    padding: 32px;
+    max-width: 480px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.8), 0 0 60px var(--ember-glow);
+    position: relative;
+  }
+  .modal::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  }
+  .modal-title {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    color: var(--ember);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: none; border: none;
+    color: var(--smoke); font-size: 24px;
+    cursor: pointer;
+    width: 32px; height: 32px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--ember); }
+
+  /* Result modal */
+  .result-display {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .result-display .result-mult {
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900;
+    font-size: 88px;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .result-display .result-mult.void { color: var(--ash); font-family: 'Special Elite', monospace; font-size: 56px; }
+  .result-display .result-mult.loss { color: var(--rust); }
+  .result-display .result-mult.even { color: var(--bone-2); }
+  .result-display .result-mult.win { color: var(--ember); text-shadow: 0 0 30px var(--ember-glow); }
+  .result-display .result-mult.big-win { color: var(--magnesium); text-shadow: 0 0 40px var(--magnesium), 0 0 80px var(--molten); }
+  .result-display .result-amount {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    color: var(--bone);
+    margin: 16px 0;
+  }
+  .result-display .result-msg {
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  /* Wallet picker */
+  .wallet-list { display: grid; gap: 10px; }
+  .wallet-option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    background: var(--void-2);
+    border: 1px solid var(--ash);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wallet-option:hover {
+    border-color: var(--ember);
+    background: var(--rust-deep);
+    box-shadow: 0 0 12px var(--ember-glow);
+  }
+  .wallet-option .wallet-icon {
+    width: 38px; height: 38px;
+    border-radius: 6px;
+    background: var(--char);
+    display: grid; place-items: center;
+    color: var(--ember);
+    font-family: 'Big Shoulders Stencil Display', sans-serif;
+    font-weight: 900; font-size: 20px;
+    border: 1px solid var(--line-bright);
+  }
+  .wallet-option .wallet-name {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--bone);
+    font-size: 14px;
+    flex: 1;
+  }
+  .wallet-option .wallet-tag {
+    font-size: 10px;
+    color: var(--smoke);
+    font-family: 'Special Elite', monospace;
+    letter-spacing: 0.1em;
+  }
+  .wallet-option .wallet-tag.detected { color: var(--ember); }
+
+  /* ============ Footer ============ */
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+    font-family: 'Special Elite', monospace;
+    color: var(--smoke);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  footer .links { display: flex; gap: 18px; }
+  footer a {
+    color: var(--bone-2);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  footer a:hover { color: var(--ember); }
+
+  /* ============ Hide / Show tabs ============ */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ============ Spinner ============ */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--smoke-dim);
+    border-top-color: var(--ember);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ Mobile ============ */
+  @media (max-width: 980px) {
+    .stage { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .claim-grid { grid-template-columns: 1fr; }
+    .prize-grid { grid-template-columns: repeat(7, 1fr); }
+    .prize-cell:nth-child(7n) { border-right: none; }
+  }
+  @media (max-width: 640px) {
+    #app { padding: 16px 14px 80px; }
+    .hero { padding: 28px 0 32px; }
+    .hero-banner-img { margin-bottom: 20px; border-radius: 4px; }
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-card { padding: 12px; }
+    .stat-card .value { font-size: 24px; }
+    .mode-tab { font-size: 14px; padding: 14px 8px; letter-spacing: 0.08em; }
+    .mode-tab .tab-sub { font-size: 9px; }
+    .stage-main { padding: 18px; }
+    .bet-panel { grid-template-columns: 1fr; }
+    .spin-btn { padding: 16px 24px; min-width: auto; }
+    .pvp-rooms-head { display: none; }   /* hide table header on mobile */
+    .pvp-room {
+      grid-template-columns: auto 1fr auto;
+      grid-template-rows: auto auto auto;
+      gap: 4px 10px;
+      padding: 12px 14px;
+    }
+    .pvp-room .room-id { grid-row: 1 / 2; font-size: 14px; align-self: center; }
+    .pvp-room .creator { display: block; grid-column: 2 / 3; grid-row: 1 / 2; font-size: 12px; align-self: center; }
+    .pvp-room .creator-amount-cell, .pvp-room > div:nth-child(3) { grid-column: 3 / 4; grid-row: 1 / 2; text-align: right; align-self: center; }
+    .pvp-room .age { display: block; grid-column: 1 / 2; grid-row: 2 / 3; font-size: 11px; align-self: center; }
+    .pvp-room > div:nth-child(5) { grid-column: 2 / 4; grid-row: 2 / 3; }
+    .pvp-room > div:nth-child(5) button { width: 100%; padding: 10px 14px; }
+    .activity-item {
+      grid-template-columns: 26px 1fr;
+      grid-template-rows: auto auto;
+      gap: 2px 10px;
+      padding: 10px 14px;
+    }
+    .activity-item .icon { grid-row: 1 / 3; align-self: center; }
+    .activity-item .text { grid-column: 2; grid-row: 1; font-size: 12px; }
+    .activity-item .amt { grid-column: 2; grid-row: 2; font-size: 13px; text-align: left; }
+    .activity-item .time { grid-column: 2; grid-row: 2; font-size: 10px; text-align: right; }
+    .prize-grid { grid-template-columns: repeat(4, 1fr); }
+    .prize-cell:nth-child(4n) { border-right: none; }
+    .prize-cell:nth-child(7n) { border-right: 1px solid var(--line); }
+    .prize-cell .mult { font-size: 18px; }
+    .loser-banner { flex-direction: column; text-align: center; gap: 12px; }
+    .loser-banner .stats { text-align: center; }
+    .ca-banner { font-size: 11px; }
+    .ca-banner .addr { font-size: 10px; padding: 3px 6px; }
+    footer { flex-direction: column; text-align: center; }
+  }
+  @media (max-width: 380px) {
+    .hero h1 { font-size: 48px; }
+    .stats-row { grid-template-columns: 1fr; }
+  }
+
+  /* sr-only for accessibility */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============ Language Toggle ============ */
+  .lang-toggle {
+    background: var(--void);
+    border: 1px solid var(--ash);
+    color: var(--bone-2);
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .lang-toggle:hover {
+    border-color: var(--ember);
+    color: var(--ember);
+    background: var(--rust-deep);
+  }
+  .lang-toggle .lang-active { color: var(--ember); }
+  .lang-toggle .lang-sep { color: var(--smoke-dim); }
+
+  /* ============ USD Estimate Badge ============ */
+  .usd-estimate {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: var(--void);
+    border: 1px solid var(--line-bright);
+    border-left: 2px solid var(--ember);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+    width: fit-content;
+  }
+  .usd-estimate .approx { font-family: 'VT323', monospace; font-size: 13px; }
+  .usd-estimate .usd-amount {
+    color: var(--magnesium);
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .usd-estimate.loading { opacity: 0.5; }
+  .usd-estimate.error { border-left-color: var(--rust); }
+  .usd-estimate.error .usd-amount { color: var(--smoke); font-style: italic; }
+
+  /* Wallet detection badge */
+  .wallet-option .wallet-tag.installed {
+    color: var(--ember);
+    font-weight: 600;
+  }
+  .wallet-option .wallet-tag.mobile {
+    color: var(--magnesium);
+  }
+
+  /* CA banner mobile */
+  @media (max-width: 640px) {
+    .lang-toggle { padding: 6px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== CA Banner ========== -->
+  <div class="ca-banner">
+    <span class="label" data-i18n="ca.token">BURNED TOKEN</span>
+    <span class="addr" id="caTokenAddr">0xf6B143A9Ef346F61Fe2C482cb2f1Ab8867fD7777</span>
+    <button class="copy-btn" data-copy="caTokenAddr" data-i18n="ca.copy" title="Copy">COPY</button>
+    <span style="color:var(--smoke);">·</span>
+    <span class="label" data-i18n="ca.contract">CONTRACT</span>
+    <span class="addr" id="caContractAddr">0x04b1b1bc718969Ad231BB3A59d0f3C43DF55Fa2F</span>
+    <button class="copy-btn" data-copy="caContractAddr" data-i18n="ca.copy" title="Copy">COPY</button>
+    <a class="ext-btn" href="https://bscscan.com/address/0x04b1b1bc718969Ad231BB3A59d0f3C43DF55Fa2F" target="_blank" id="caBscScan" title="BscScan" data-i18n="ca.scan">SCAN ↗</a>
+  </div>
+
+  <!-- ========== Header ========== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" title="BURNED">
+        <img src="LOGO.png" width="56" height="56" alt="BURNED" decoding="async" />
+      </div>
+      <div class="text">
+        <div class="name">BURN<span class="accent">ED</span></div>
+        <div class="sub" data-i18n="brand.sub">THE ON-CHAIN INCINERATOR</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" title="语言 / Language">
+        <span class="lang-zh">中</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-en">EN</span>
+      </button>
+      <div class="wallet-status" id="walletStatus">
+        <span class="dot"></span><span id="walletStatusText" data-i18n="wallet.disconnected">DISCONNECTED</span>
+      </div>
+      <button class="btn primary wallet-btn" id="connectBtn" data-i18n="wallet.connect">CONNECT WALLET</button>
+    </div>
+  </header>
+
+  <!-- ========== Hero ========== -->
+  <section class="hero">
+    <img class="hero-banner-img" src="BANNER.png" width="920" alt="BURNED — The On-Chain Incinerator" decoding="async" />
+    <h1>
+      <span class="ember" data-i18n="hero.line1">BURN</span> <span data-i18n="hero.line1b">OR</span><br>
+      <span class="magnesium" data-i18n="hero.line2">BE BURNED</span>
+    </h1>
+    <div class="tagline" data-i18n="hero.tagline">— Provably random · Chainlink VRF —</div>
+    <p class="desc" data-i18n="hero.desc">
+      Spin against the house, or duel another wallet directly. Every bet:
+      <span class="highlight">5% incinerated</span>,
+      <span class="highlight">5% to pool</span>,
+      <span class="highlight">90% on the wheel</span>.
+      Land on void? Half of what the house wins burns forever. The deflation never stops.
+    </p>
+  </section>
+
+  <!-- ========== Stats Row ========== -->
+  <div class="stats-row">
+    <div class="stat-card burned">
+      <div class="label" data-i18n="stats.burned">TOTAL BURNED</div>
+      <div class="value"><span id="statBurned">—</span><span class="unit">BURNED</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label" data-i18n="stats.pool">PVE PRIZE POOL</div>
+      <div class="value"><span id="statPool">—</span><span class="unit">BURNED</span></div>
+    </div>
+    <div class="stat-card divs">
+      <div class="label" data-i18n="stats.divs">DIVIDEND POOL</div>
+      <div class="value"><span id="statDivs">—</span><span class="unit">BNB</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label" data-i18n="stats.players">ACTIVE PLAYERS</div>
+      <div class="value"><span id="statPlayers">—</span><span class="unit" data-i18n="stats.in_pool">in pool</span></div>
+    </div>
+  </div>
+
+  <!-- ========== Mode Tabs ========== -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-tab="pve">
+      <span data-i18n="tabs.pve">PVE</span>
+      <span class="tab-sub" data-i18n="tabs.pve_sub">vs the house · 0.5x ~ 20x</span>
+    </button>
+    <button class="mode-tab" data-tab="pvp">
+      <span data-i18n="tabs.pvp">PVP</span>
+      <span class="tab-sub" data-i18n="tabs.pvp_sub">vs another wallet · 1.8× winner</span>
+    </button>
+    <button class="mode-tab" data-tab="dash">
+      <span data-i18n="tabs.dash">DASHBOARD</span>
+      <span class="tab-sub" data-i18n="tabs.dash_sub">claim · stats · history</span>
+    </button>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- PVE TAB -->
+  <!-- ============================================================== -->
+  <div class="tab-content active" id="tab-pve">
+    <div class="stage">
+      <div class="stage-main">
+        <div class="wheel-wrap" id="wheelWrap">
+          <!-- Pointer -->
+          <div class="wheel-pointer">
+            <svg viewBox="0 0 36 56">
+              <defs>
+                <linearGradient id="ptr-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff5e8"/>
+                  <stop offset="60%" stop-color="#ff5018"/>
+                  <stop offset="100%" stop-color="#6b2818"/>
+                </linearGradient>
+              </defs>
+              <path d="M18,52 L4,12 Q4,4 18,4 Q32,4 32,12 Z" fill="url(#ptr-grad)" stroke="#0a0606" stroke-width="2"/>
+              <circle cx="18" cy="14" r="3" fill="#fff5e8"/>
+            </svg>
+          </div>
+          <!-- Wheel rotor (the spinning part) -->
+          <div class="wheel-rotor" id="wheelRotor">
+            <svg class="wheel-svg" id="wheelSvg" viewBox="-260 -260 520 520">
+              <!-- Generated by JS -->
+            </svg>
+          </div>
+          <!-- Center hub -->
+          <div class="wheel-center" id="wheelCenter">
+            <div class="center-label" id="wheelCenterLabel">SPIN</div>
+            <div class="center-sub" id="wheelCenterSub">PVE</div>
+          </div>
+        </div>
+
+        <!-- Bet panel -->
+        <div class="bet-panel">
+          <div class="bet-input-wrap">
+            <label data-i18n="bet.label">BET AMOUNT (BURNED)</label>
+            <div class="bet-input-row">
+              <input type="number" class="bet-input" id="betInput" placeholder="0" min="0" step="any" inputmode="decimal">
+              <div class="bet-input-suffix">BURNED</div>
+            </div>
+            <!-- USD estimate badge -->
+            <div class="usd-estimate" id="betUsdEstimate">
+              <span class="approx">≈</span>
+              <span class="usd-amount" id="betUsdAmount">$0.00</span>
+              <span data-i18n="bet.usd_label" style="margin-left:6px;">USD value · live price</span>
+            </div>
+            <div class="bet-quick-row">
+              <button class="bet-quick-btn" data-bet="min" data-i18n="bet.min">MIN</button>
+              <button class="bet-quick-btn" data-bet="10p">10%</button>
+              <button class="bet-quick-btn" data-bet="25p">25%</button>
+              <button class="bet-quick-btn" data-bet="50p">50%</button>
+              <button class="bet-quick-btn" data-bet="max" data-i18n="bet.max">MAX (1%)</button>
+            </div>
+            <div class="bet-info-row">
+              <div class="info-item"><span data-i18n="bet.range">RANGE:</span> <span class="info-val" id="betRange">— ~ —</span></div>
+              <div class="info-item"><span data-i18n="bet.balance">YOUR BAL:</span> <span class="info-val" id="betBal">—</span></div>
+              <div class="info-item"><span data-i18n="bet.vrf_fee">VRF FEE:</span> <span class="info-val" id="betVrfFee">—</span> BNB</div>
+            </div>
+          </div>
+          <button class="btn primary spin-btn" id="spinBtn" data-i18n="bet.spin">SPIN</button>
+        </div>
+      </div>
+
+      <!-- Side panel: pool stats + your stats -->
+      <div class="side-panel">
+        <div class="panel">
+          <div class="panel-title" data-i18n="side.streak">YOUR STREAK</div>
+          <div class="panel-row"><span class="k" data-i18n="side.voids">Void in row</span><span class="v ember" id="yourFails">0</span></div>
+          <div class="panel-row"><span class="k" data-i18n="side.wins">Wins in row</span><span class="v" id="yourWins">0</span></div>
+          <div class="panel-row"><span class="k" data-i18n="side.in_pool">In dividend pool</span><span class="v" id="yourInPool">NO</span></div>
+          <div class="panel-row" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--smoke-faint);">
+            <span class="k" data-i18n="side.streak_hint" style="font-size:10px;">5 voids → enter dividend pool · 6 wins → exit</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="side.pending">YOUR PENDING</div>
+          <div class="panel-row"><span class="k" data-i18n="side.token_won">Token won</span><span class="v magnesium" id="yourPendingToken">—</span></div>
+          <div class="panel-row"><span class="k" data-i18n="side.bnb_div">BNB dividend</span><span class="v ember" id="yourPendingBnb">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loser pool banner -->
+    <div class="loser-banner">
+      <div class="icon">⊗</div>
+      <div class="text">
+        <div class="title" data-i18n="loser.title">DIVIDEND POOL · 失败者分红</div>
+        <div class="desc" data-i18n="loser.desc">
+          Hit <span class="highlight">5 voids</span> total and you'll start collecting <span class="highlight">BNB dividends</span> from every player's tax. With 40% void odds, most active players land here within ~13 spins. You stay in until <span class="highlight">6 wins</span> (≥2x).
+        </div>
+      </div>
+      <div class="stats">
+        <div class="pool" id="bannerPool">— BNB</div>
+        <div class="heads"><span id="bannerHeads">0</span> <span data-i18n="loser.heads">wallets sharing</span></div>
+      </div>
+    </div>
+
+    <!-- Prize Table -->
+    <div class="prize-table">
+      <div class="prize-table-head">
+        <div class="title" data-i18n="prize.title">PRIZE WHEEL · 13 TIERS</div>
+        <div class="ev"><span data-i18n="prize.ev">EV</span> <span class="num">0.6797</span> · <span data-i18n="prize.edge">HOUSE EDGE</span> <span class="num">32.0%</span></div>
+      </div>
+      <div class="prize-grid" id="prizeGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- PVP TAB -->
+  <!-- ============================================================== -->
+  <div class="tab-content" id="tab-pvp">
+    <div class="section-header">
+      <h2><span data-i18n="pvp.open">OPEN</span> <span class="accent" data-i18n="pvp.duels">DUELS</span></h2>
+      <div class="rule"></div>
+      <button class="btn" id="refreshRoomsBtn" data-i18n="pvp.refresh">↻ REFRESH</button>
+    </div>
+
+    <div class="pvp-controls">
+      <div class="bet-input-wrap">
+        <label data-i18n="pvp.stake_label">YOUR PVP STAKE (BURNED)</label>
+        <div class="bet-input-row">
+          <input type="number" class="bet-input" id="pvpBetInput" placeholder="0" min="0" step="any" inputmode="decimal">
+          <div class="bet-input-suffix">BURNED</div>
+        </div>
+        <div class="usd-estimate" id="pvpUsdEstimate">
+          <span class="approx">≈</span>
+          <span class="usd-amount" id="pvpUsdAmount">$0.00</span>
+          <span data-i18n="pvp.usd_label" style="margin-left:6px;">USD value · winner gets ~1.8×</span>
+        </div>
+        <div class="bet-info-row">
+          <div class="info-item"><span data-i18n="bet.range">RANGE:</span> <span class="info-val" id="pvpBetRange">— ~ —</span></div>
+          <div class="info-item"><span data-i18n="pvp.winner_gets">WINNER GETS:</span> <span class="info-val" id="pvpWinAmount">— BURNED (1.8×)</span></div>
+          <div class="info-item"><span data-i18n="pvp.cancel_delay">CANCEL DELAY:</span> <span class="info-val" data-i18n="pvp.one_hour">1 hour</span></div>
+        </div>
+      </div>
+      <button class="btn primary" id="createPvPBtn" style="padding:18px 32px; font-size:16px; min-width:180px; align-self:stretch;" data-i18n="pvp.create">CREATE DUEL</button>
+    </div>
+
+    <div class="pvp-rooms">
+      <div class="pvp-rooms-head">
+        <span>#</span>
+        <span class="creator-col" data-i18n="pvp.creator">CREATOR</span>
+        <span data-i18n="pvp.stake">STAKE</span>
+        <span class="age-col" data-i18n="pvp.age">AGE</span>
+        <span style="text-align:right;" data-i18n="pvp.action">ACTION</span>
+      </div>
+      <div id="pvpRoomList">
+        <div class="pvp-empty" data-i18n="pvp.loading">— LOADING DUELS —</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding:18px; background:var(--char); border-left:3px solid var(--ember); border-radius:0 4px 4px 0;">
+      <div style="font-family:'Big Shoulders Stencil Display',sans-serif; font-weight:700; color:var(--ember); letter-spacing:0.15em; font-size:14px; margin-bottom:8px;" data-i18n="pvp.mech_title">PVP MECHANICS</div>
+      <div data-i18n="pvp.mech_desc" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--bone-2); line-height:1.7;">
+        Two wallets each lock equal BURNED. Chainlink VRF flips a coin (50/50). Winner takes 90% of total pot (1.8× their stake). 5% burned, 5% to PvE pool. Creator can cancel after 1 hour if no one accepts. Duels are anonymous and instant.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- DASHBOARD TAB -->
+  <!-- ============================================================== -->
+  <div class="tab-content" id="tab-dash">
+    <div class="claim-grid">
+      <div class="claim-card" id="claimTokenCard">
+        <div class="claim-label" data-i18n="dash.token_pending">PENDING TOKEN WINNINGS</div>
+        <div class="claim-amount zero" id="claimTokenAmount">0<span class="claim-unit">BURNED</span></div>
+        <div class="claim-sub" data-i18n="dash.token_sub">From PvE wins (mult ≥ 2x) and PvP victories. Withdraw anytime.</div>
+        <button class="btn primary" id="claimTokenBtn" disabled style="width:100%;" data-i18n="dash.claim_token">CLAIM TOKEN</button>
+      </div>
+      <div class="claim-card" id="claimDivCard">
+        <div class="claim-label" data-i18n="dash.bnb_pending">PENDING BNB DIVIDEND</div>
+        <div class="claim-amount zero" id="claimDivAmount">0<span class="claim-unit">BNB</span></div>
+        <div class="claim-sub" data-i18n="dash.bnb_sub">Your share of the dividend pool. Active wallets accumulate these from every spin's tax.</div>
+        <button class="btn primary" id="claimDivBtn" disabled style="width:100%;" data-i18n="dash.claim_bnb">CLAIM BNB</button>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2><span data-i18n="dash.your">YOUR</span> <span class="accent" data-i18n="dash.spins">SPINS</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div id="historyList" style="font-family:'JetBrains Mono',monospace; font-size:13px;">
+      <div data-i18n="dash.history_empty" style="padding:48px 24px; text-align:center; color:var(--smoke); font-family:'Special Elite',monospace; letter-spacing:0.18em;">— CONNECT TO LOAD HISTORY —</div>
+    </div>
+
+    <div class="section-header">
+      <h2><span data-i18n="dash.scatter_title">SCATTER TO</span> <span class="accent" data-i18n="dash.fate">FATE</span></h2>
+      <div class="rule"></div>
+    </div>
+    <div style="background:var(--char); border:1px solid var(--line); border-radius:4px; padding:24px; margin-bottom:24px;">
+      <div data-i18n="dash.scatter_desc" style="font-family:'JetBrains Mono',monospace; color:var(--bone-2); font-size:13px; line-height:1.7; margin-bottom:18px;">
+        Burn 88 BURNED from the prize pool to 88 pseudo-random addresses. Mostly burns into the void (vanity addresses no one controls), occasionally lands on a real wallet. Caller gets 1.5× gas refund as reward (capped, global cap 0.2 BNB before disabled forever).
+      </div>
+      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+        <button class="btn" id="scatterBtn" data-i18n="dash.scatter_btn">⊗ SCATTER 88 BURNED</button>
+        <span style="font-family:'VT323',monospace; color:var(--smoke); font-size:14px;">
+          <span data-i18n="dash.scatter_global">GLOBAL:</span> <span id="scatterGlobalCap" style="color:var(--ember);">0 / 0.2</span> BNB <span data-i18n="dash.scatter_used">used</span> ·
+          <span data-i18n="dash.scatter_next">NEXT IN:</span> <span id="scatterCountdown" style="color:var(--bone);">—</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Live Activity Feed (always visible across tabs) ========== -->
+  <section class="live-activity">
+    <div class="activity-head">
+      <div class="title">
+        <span class="pulse-dot"></span>
+        <span data-i18n="activity.title">实时动态</span>
+      </div>
+      <div class="activity-filters">
+        <button class="filter-btn active" data-activity-filter="all" data-i18n="activity.all">全部</button>
+        <button class="filter-btn" data-activity-filter="pve" data-i18n="activity.pve">PVE</button>
+        <button class="filter-btn" data-activity-filter="pvp" data-i18n="activity.pvp">PVP</button>
+      </div>
+    </div>
+    <div id="activityList" class="activity-list">
+      <div class="activity-empty" data-i18n="activity.loading">— 加载链上数据... —</div>
+    </div>
+  </section>
+
+  <!-- ========== Footer ========== -->
+  <footer>
+    <div data-i18n="footer.tagline">BURNED · BSC MAINNET · CHAINLINK VRF v2.5</div>
+    <div class="links">
+      <a href="https://x.com/mariovitale87" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://t.me/burnedbsc" target="_blank" rel="noopener noreferrer">TELEGRAM</a>
+      <a href="https://bscscan.com/address/0x04b1b1bc718969Ad231BB3A59d0f3C43DF55Fa2F" id="footerScan" target="_blank" rel="noopener noreferrer">BSCSCAN</a>
+      <a href="https://flap.sh" target="_blank" rel="noopener noreferrer">FLAP.SH</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ========== Wallet Picker Modal ========== -->
+<div class="modal-bg" id="walletPicker">
+  <div class="modal">
+    <button class="modal-close" data-close="walletPicker">×</button>
+    <div class="modal-title" data-i18n="wallet.modal_title">CONNECT WALLET</div>
+    <div class="wallet-list" id="walletList"></div>
+    <div data-i18n="wallet.modal_hint" style="margin-top:16px; font-family:'Special Elite',monospace; color:var(--smoke); font-size:11px; letter-spacing:0.12em; text-align:center;">
+      BSC MAINNET ONLY · WILL AUTO-SWITCH NETWORK
+    </div>
+  </div>
+</div>
+
+<!-- ========== Result Modal ========== -->
+<div class="modal-bg" id="resultModal">
+  <div class="modal">
+    <button class="modal-close" data-close="resultModal">×</button>
+    <div class="result-display">
+      <div class="result-mult" id="resultMult">—</div>
+      <div class="result-amount" id="resultAmount">—</div>
+      <div class="result-msg" id="resultMsg">—</div>
+    </div>
+    <canvas id="shareCanvas" width="1200" height="675" style="display:none;"></canvas>
+    <div id="shareBlock" style="display:none; margin-top:16px;">
+      <div style="text-align:center; color:var(--smoke); font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.18em; margin-bottom:10px;" data-i18n="share.brag">— FLEX YOUR WIN —</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <button class="btn" id="shareXBtn" style="background:linear-gradient(180deg, #1d9bf0 0%, #0a6bb8 100%); color:#fff; border-color:#1d9bf0;">
+          <span style="font-weight:900; font-size:18px;">𝕏</span>&nbsp;<span data-i18n="share.x">SHARE TO X</span>
+        </button>
+        <button class="btn" id="shareImgBtn">
+          <span data-i18n="share.download">⬇ SAVE IMAGE</span>
+        </button>
+      </div>
+    </div>
+    <button class="btn primary" id="resultClose" style="width:100%; margin-top:18px;" data-i18n="result.close">CLOSE</button>
+  </div>
+</div>
+
+<!-- ========== Admin Modal ========== -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <button class="modal-close" data-close="adminModal">×</button>
+    <div class="modal-title">DEV CONTROLS</div>
+    <div id="adminPanelBody" style="font-family:'JetBrains Mono',monospace; font-size:12px;">
+      <!-- Admin form: tax buffer, slippage, market mode, fund vrf, withdraw dev share, propose/execute rescue -->
+      <div style="color:var(--smoke); padding:24px; text-align:center;">— Admin UI loaded after wallet connect —</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Toast ========== -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== Hidden trigger for admin (long-press logo) ========== -->
+<div id="adminTrigger" style="display:none;"></div>
+
+<script>
+/* =====================================================================
+ * BURNED · 焚烬轮盘 · The On-Chain Incinerator
+ *
+ * V2 mechanics:
+ *   PvE: spin amount → 5% burn + 5% pool + 90% to wheel
+ *        13 tiers (0x void / 0.5x / 1x / 2x ~ 20x)
+ *        EV 0.6797 · house edge 32%
+ *   PvP: open offer · 50/50 VRF · winner gets 1.8×
+ *   Dividend pool: 5 voids → enter · 6 wins → exit · BNB tax 1/4
+ *
+ * Provider strategy:
+ *   - Read-only: BSC public RPC (works without wallet, for price quotes)
+ *   - Wallet: ethers BrowserProvider (after user connects)
+ * ===================================================================== */
+
+/* ============== Constants ============== */
+const BSC_CHAIN_ID = 56;
+const BSC_CHAIN_HEX = '0x38';
+const BSC_RPC = 'https://bsc-dataseed.binance.org/';
+const BSC_RPC_FALLBACKS = [
+  'https://bsc-dataseed1.defibit.io/',
+  'https://bsc-dataseed1.ninicoin.io/',
+  'https://bsc.publicnode.com'
+];
+
+// Token & contract addresses
+const TOKEN_ADDRESS    = '0xf6B143A9Ef346F61Fe2C482cb2f1Ab8867fD7777';
+let   CONTRACT_ADDRESS = '0x04b1b1bc718969Ad231BB3A59d0f3C43DF55Fa2F';
+const BNB_USD_FEED     = '0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE';  // Chainlink BSC mainnet
+const PANCAKE_FACTORY  = '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73';
+const WBNB             = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
+
+const HISTORY_LS_KEY = 'burned-history-v2';
+const LANG_LS_KEY    = 'burned-lang';
+const AUTO_CONNECT_KEY = 'burned-auto-connect';
+
+/* ============== ABIs ============== */
+// V2 main contract — slimmed to functions/events the frontend needs
+const ABI = [
+  // Read state
+  'function token() view returns (address)',
+  'function dev() view returns (address)',
+  'function swapSlippageBps() view returns (uint16)',
+  'function tokenTaxBufferBps() view returns (uint16)',
+  'function marketMode() view returns (uint8)',
+  'function tokenPrizePool() view returns (uint256)',
+  'function loserPool() view returns (uint256)',
+  'function devVrfReserve() view returns (uint256)',
+  'function pendingBnbToSwap() view returns (uint256)',
+  'function totalPendingToken() view returns (uint256)',
+  'function pendingDevShare() view returns (uint256)',
+  'function loserMagPerHead() view returns (uint256)',
+  'function loserHeadCount() view returns (uint256)',
+  'function nextPvPOfferId() view returns (uint256)',
+  'function nextRescueId() view returns (uint256)',
+  'function lastScatterAt() view returns (uint64)',
+  'function totalScatterRewardPaid() view returns (uint256)',
+  // Mappings
+  'function pendingTokenWinnings(address) view returns (uint256)',
+  'function latestPvERequest(address) view returns (uint256)',
+  'function userStats(address) view returns (uint8 failStreak, uint8 winStreak, bool inLoserPool)',
+  'function pendingPvE(uint256) view returns (address user, uint128 amountNet, uint64 timestamp, bool fulfilled, bool refunded)',
+  'function pvpOffers(uint256) view returns (address creator, uint128 amountNet, uint64 createdAt, bool consumed)',
+  'function pendingPvP(uint256) view returns (address playerA, address playerB, uint128 amountA, uint128 amountB, uint64 timestamp, bool fulfilled)',
+  'function requestKind(uint256) view returns (uint8)',
+  'function pendingRescues(uint256) view returns (address tokenAddr, uint256 amount, address to, uint64 proposedAt, uint64 readyAt, bool executed, bool cancelled)',
+  // Aggregate views
+  'function getPriceInfo() view returns (tuple(uint256 minBet, uint256 maxBet, uint256 vrfFeeNative, uint256 tokenPriceInBnb, uint256 tokenPrizePool, uint256 loserPool, uint256 devVrfReserve, uint256 nextPvPOfferId, uint16 tokenTaxBufferBps, uint8 marketMode, bool canSpin))',
+  'function getActivePvPOffers(uint256 fromId, uint256 limit) view returns (uint256[] ids, address[] creators, uint128[] amounts, uint64[] createdAts)',
+  'function loserDividendOf(address) view returns (uint256)',
+  // Constants (we hardcode in JS but include for completeness)
+  'function MIN_BET() view returns (uint256)',
+  'function BURN_BPS() view returns (uint256)',
+  'function POOL_BPS() view returns (uint256)',
+  'function FAIL_TO_ENTER() view returns (uint8)',
+  'function WINS_TO_LEAVE() view returns (uint8)',
+  'function PVP_CANCEL_DELAY() view returns (uint64)',
+  'function VRF_TIMEOUT() view returns (uint64)',
+  'function BURN_ADDRESS() view returns (address)',
+  // Write — public actions
+  'function spinPvE(uint256 amount)',
+  'function createPvPOffer(uint256 amount) returns (uint256)',
+  'function acceptPvPOffer(uint256 id)',
+  'function cancelPvPOffer(uint256 id)',
+  'function claimWinnings()',
+  'function claimLoserDividend()',
+  'function refundExpired(uint256 requestId)',
+  'function scatterToFate() returns (uint256, uint256)',
+  'function ingestTax()',
+  'function processPendingSwap(uint256 maxBnb)',
+  // Write — admin
+  'function setSwapSlippageBps(uint16 bps)',
+  'function setTokenTaxBufferBps(uint16 bps)',
+  'function setMarketMode(uint8 mode)',
+  'function fundVrf() payable',
+  'function withdrawDevShare(uint256 amount)',
+  'function proposeRescue(address tokenAddr, uint256 amount, address to) returns (uint256)',
+  'function executeRescue(uint256 id)',
+  'function cancelRescue(uint256 id)',
+  // Events
+  'event PvESpin(address indexed user, uint256 indexed requestId, uint128 amountNet)',
+  'event PvEResolved(address indexed user, uint256 indexed requestId, uint8 prizeIdx, uint16 multBps, uint256 payout, uint256 burned, uint256 toPool)',
+  'event PvESpinRefunded(address indexed user, uint256 indexed requestId, uint128 amount)',
+  'event PvPOfferCreated(uint256 indexed offerId, address indexed creator, uint128 amount)',
+  'event PvPOfferCancelled(uint256 indexed offerId)',
+  'event PvPOfferAccepted(uint256 indexed offerId, address indexed acceptor, uint256 indexed requestId)',
+  'event PvPResolved(uint256 indexed requestId, address winner, uint256 prize, uint256 burned, uint256 toPool)',
+  'event PvPRefunded(uint256 indexed requestId)',
+  'event TaxIngested(uint256 amount, uint256 toLoser, uint256 toSwap, uint256 toVrf)',
+  'event WinningsClaimed(address indexed user, uint256 amount)',
+  'event LoserEntered(address indexed user)',
+  'event LoserExited(address indexed user)',
+  'event LoserDividendClaimed(address indexed user, uint256 amount)',
+  'event ScatterFate(address indexed caller, uint256 successCount, uint256 totalAmount, uint256 reward)',
+  'event Burned(uint256 amount, uint8 reason)',
+];
+
+const ERC20_ABI = [
+  'function balanceOf(address) view returns (uint256)',
+  'function totalSupply() view returns (uint256)',
+  'function decimals() view returns (uint8)',
+  'function symbol() view returns (string)',
+  'function allowance(address owner, address spender) view returns (uint256)',
+  'function approve(address spender, uint256 amount) returns (bool)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event Approval(address indexed owner, address indexed spender, uint256 value)',
+];
+
+const CHAINLINK_ABI = [
+  'function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)',
+  'function decimals() view returns (uint8)',
+];
+
+const PANCAKE_FACTORY_ABI = [
+  'function getPair(address tokenA, address tokenB) view returns (address)',
+];
+const PANCAKE_PAIR_ABI = [
+  'function getReserves() view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)',
+  'function token0() view returns (address)',
+];
+
+/* ============== Prize table (must match contract) ============== */
+const PRIZE_TIERS = [
+  { idx:  0, multBps:    0, label: '空',   prob: 4000, sweepDeg: 144.0 },
+  { idx:  1, multBps:   50, label: '0.5×', prob: 1800, sweepDeg:  64.8 },
+  { idx:  2, multBps:  100, label: '1×',   prob: 3300, sweepDeg: 118.8 },
+  { idx:  3, multBps:  200, label: '2×',   prob:  500, sweepDeg:  18.0 },
+  { idx:  4, multBps:  300, label: '3×',   prob:  200, sweepDeg:   7.2 },
+  { idx:  5, multBps:  400, label: '4×',   prob:  100, sweepDeg:   3.6 },
+  { idx:  6, multBps:  500, label: '5×',   prob:   50, sweepDeg:   1.8 },
+  { idx:  7, multBps:  600, label: '6×',   prob:   30, sweepDeg:   1.08 },
+  { idx:  8, multBps:  700, label: '7×',   prob:   10, sweepDeg:   0.36 },
+  { idx:  9, multBps:  800, label: '8×',   prob:    5, sweepDeg:   0.18 },
+  { idx: 10, multBps:  900, label: '9×',   prob:    3, sweepDeg:   0.108 },
+  { idx: 11, multBps: 1000, label: '10×',  prob:    1, sweepDeg:   0.036 },
+  { idx: 12, multBps: 2000, label: '20×',  prob:    1, sweepDeg:   0.036 },
+];
+const TIER_COLORS = {
+  0:  { fill: '#0a0606', stroke: '#1a0e08', text: '#4a3a2e' },
+  1:  { fill: '#2a1a10', stroke: '#3a2418', text: '#8a5a3a' },
+  2:  { fill: '#3a2010', stroke: '#5a3018', text: '#d4a070' },
+  3:  { fill: '#6b2818', stroke: '#a02c0e', text: '#e89060' },
+  4:  { fill: '#a02c0e', stroke: '#c93410', text: '#fff5e8' },
+  5:  { fill: '#c93410', stroke: '#ff5018', text: '#fff5e8' },
+  6:  { fill: '#ff5018', stroke: '#ffd9a6', text: '#0a0606' },
+  7:  { fill: '#ff7028', stroke: '#fff5e8', text: '#0a0606' },
+  8:  { fill: '#ff8838', stroke: '#fff5e8', text: '#0a0606' },
+  9:  { fill: '#ffa048', stroke: '#fff5e8', text: '#0a0606' },
+  10: { fill: '#ffc070', stroke: '#fff5e8', text: '#0a0606' },
+  11: { fill: '#ffd9a6', stroke: '#fff5e8', text: '#0a0606' },
+  12: { fill: '#fff5e8', stroke: '#fff5e8', text: '#c93410' },
+};
+
+/* =====================================================================
+ *                       i18n · 中英双语
+ * ===================================================================== */
+let currentLang = localStorage.getItem(LANG_LS_KEY) || 'zh';
+
+const I18N = {
+  en: {
+    'ca.token': 'BURNED TOKEN',
+    'ca.contract': 'VAULT (CONTRACT)',
+    'ca.copy': 'COPY',
+    'ca.scan': 'SCAN ↗',
+    'ca.pending': '— pending V2 deploy —',
+    'brand.sub': 'THE ON-CHAIN INCINERATOR',
+    'wallet.disconnected': 'DISCONNECTED',
+    'wallet.connect': 'CONNECT WALLET',
+    'wallet.disconnect': 'DISCONNECT',
+    'wallet.modal_title': 'CONNECT WALLET',
+    'wallet.modal_hint': 'BSC MAINNET ONLY · WILL AUTO-SWITCH NETWORK',
+    'hero.line1': 'BURN',
+    'hero.line1b': 'OR',
+    'hero.line2': 'BE BURNED',
+    'hero.tagline': '— Provably random · Chainlink VRF —',
+    'hero.desc': 'Spin against the house, or duel another wallet directly. Every bet: <span class="highlight">5% incinerated</span>, <span class="highlight">5% to pool</span>, <span class="highlight">90% on the wheel</span>. Land on void? Half of what the house wins burns forever. The deflation never stops.',
+    'stats.burned': 'TOTAL BURNED',
+    'stats.pool': 'PVE PRIZE POOL',
+    'stats.divs': 'DIVIDEND POOL',
+    'stats.players': 'ACTIVE PLAYERS',
+    'stats.in_pool': 'in pool',
+    'tabs.pve': 'PVE',
+    'tabs.pve_sub': 'vs the house · 0.5x ~ 20x',
+    'tabs.pvp': 'PVP',
+    'tabs.pvp_sub': 'vs another wallet · 1.8× winner',
+    'tabs.dash': 'DASHBOARD',
+    'tabs.dash_sub': 'claim · stats · history',
+    'bet.label': 'BET AMOUNT (BURNED)',
+    'bet.usd_label': 'USD value · live price',
+    'bet.min': 'MIN',
+    'bet.max': 'MAX (1%)',
+    'bet.range': 'RANGE:',
+    'bet.balance': 'YOUR BAL:',
+    'bet.vrf_fee': 'VRF FEE:',
+    'bet.spin': 'SPIN',
+    'side.streak': 'YOUR STREAK',
+    'side.voids': 'Void in row',
+    'side.wins': 'Wins in row',
+    'side.in_pool': 'In dividend pool',
+    'side.streak_hint': '5 voids → enter dividend pool · 6 wins → exit',
+    'side.pending': 'YOUR PENDING',
+    'side.token_won': 'Token won',
+    'side.bnb_div': 'BNB dividend',
+    'loser.title': 'DIVIDEND POOL · Failure Rebate',
+    'loser.desc': 'Hit <span class="highlight">5 voids</span> total and you start collecting <span class="highlight">BNB dividends</span> from every player\'s tax. With 40% void odds, most active players land here within ~13 spins. You stay in until <span class="highlight">6 wins</span> (≥2x).',
+    'loser.heads': 'wallets sharing',
+    'prize.title': 'PRIZE WHEEL · 13 TIERS',
+    'prize.ev': 'EV',
+    'prize.edge': 'HOUSE EDGE',
+    'pvp.open': 'OPEN',
+    'pvp.duels': 'DUELS',
+    'pvp.refresh': '↻ REFRESH',
+    'pvp.stake_label': 'YOUR PVP STAKE (BURNED)',
+    'pvp.usd_label': 'USD value · winner gets ~1.8×',
+    'pvp.winner_gets': 'WINNER GETS:',
+    'pvp.cancel_delay': 'CANCEL DELAY:',
+    'pvp.one_hour': '1 hour',
+    'pvp.create': 'CREATE DUEL',
+    'pvp.creator': 'CREATOR',
+    'pvp.stake': 'STAKE',
+    'pvp.age': 'AGE',
+    'pvp.action': 'ACTION',
+    'pvp.loading': '— LOADING DUELS —',
+    'pvp.empty': '— NO OPEN DUELS · BE THE FIRST —',
+    'pvp.accept': 'ACCEPT',
+    'pvp.cancel': 'CANCEL',
+    'pvp.cancel_locked': 'WAIT 1H',
+    'pvp.mech_title': 'PVP MECHANICS',
+    'pvp.mech_desc': 'Two wallets each lock equal BURNED. Chainlink VRF flips a coin (50/50). Winner takes 90% of total pot (1.8× their stake). 5% burned, 5% to PvE pool. Creator can cancel after 1 hour if no one accepts. Duels are anonymous and instant.',
+    'dash.token_pending': 'PENDING TOKEN WINNINGS',
+    'dash.token_sub': 'From PvE wins (mult ≥ 2x) and PvP victories. Withdraw anytime.',
+    'dash.claim_token': 'CLAIM TOKEN',
+    'dash.bnb_pending': 'PENDING BNB DIVIDEND',
+    'dash.bnb_sub': 'Your share of the dividend pool. Active wallets accumulate these from every spin\'s tax.',
+    'dash.claim_bnb': 'CLAIM BNB',
+    'dash.your': 'YOUR',
+    'dash.spins': 'SPINS',
+    'dash.history_empty': '— CONNECT TO LOAD HISTORY —',
+    'dash.scatter_title': 'SCATTER TO',
+    'dash.fate': 'FATE',
+    'dash.scatter_desc': 'Burn 88 BURNED from the prize pool to 88 pseudo-random addresses. Mostly burns into the void (vanity addresses no one controls), occasionally lands on a real wallet. Caller gets 1.5× gas refund as reward (capped, global cap 0.2 BNB before disabled forever).',
+    'dash.scatter_btn': '⊗ SCATTER 88 BURNED',
+    'dash.scatter_global': 'GLOBAL:',
+    'dash.scatter_used': 'used',
+    'dash.scatter_next': 'NEXT IN:',
+    'footer.tagline': 'BURNED · BSC MAINNET · CHAINLINK VRF v2.5',
+    'activity.title': 'LIVE ACTIVITY',
+    'activity.all': 'ALL',
+    'share.brag': '— FLEX YOUR WIN —',
+    'share.x': 'SHARE TO X',
+    'share.download': '⬇ SAVE IMAGE',
+    'result.close': 'CLOSE',
+    'activity.pve': 'PVE',
+    'activity.pvp': 'PVP',
+    'activity.loading': '— LOADING ON-CHAIN ACTIVITY... —',
+    'activity.empty': '— NO RECENT ACTIVITY —',
+    'activity.pve_spin': 'spinning',
+    'activity.pve_void': '(VOID)',
+    'activity.pvp_create': 'created duel',
+    'activity.pvp_accept': 'accepted',
+    'activity.pvp_won': 'won duel',
+    'activity.loser_in': 'entered dividend pool',
+    'activity.loser_out': 'exited dividend pool',
+    'result.void': 'INTO THE VOID',
+    'result.loss': 'HALF GONE',
+    'result.even': 'EVEN',
+    'result.win_small': 'BURN BUT WIN',
+    'result.win': 'INCINERATING ENEMIES',
+    'result.jackpot': '★ JACKPOT · WHITE HOT ★',
+  },
+  zh: {
+    'ca.token': 'BURNED 代币',
+    'ca.contract': '金库合约',
+    'ca.copy': '复制',
+    'ca.scan': '区块链 ↗',
+    'ca.pending': '— V2 待部署 —',
+    'brand.sub': '链上焚化炉',
+    'wallet.disconnected': '未连接',
+    'wallet.connect': '连接钱包',
+    'wallet.disconnect': '断开钱包',
+    'wallet.modal_title': '选择钱包',
+    'wallet.modal_hint': '仅支持 BSC 主网 · 自动切换',
+    'hero.line1': '焚烧',
+    'hero.line1b': '或被',
+    'hero.line2': '焚烧',
+    'hero.tagline': '— 公开可验证随机 · Chainlink VRF —',
+    'hero.desc': '与金库对赌,或者直接挑战其他钱包。每注:<span class="highlight">5% 销毁</span>,<span class="highlight">5% 入池</span>,<span class="highlight">90% 进抽奖</span>。抽到空?庄家赢的钱一半永久销毁。通缩永不停止。',
+    'stats.burned': '总销毁',
+    'stats.pool': 'PVE 奖池',
+    'stats.divs': '分红池',
+    'stats.players': '活跃玩家',
+    'stats.in_pool': '在池中',
+    'tabs.pve': 'PVE',
+    'tabs.pve_sub': '对赌金库 · 0.5× ~ 20×',
+    'tabs.pvp': 'PVP',
+    'tabs.pvp_sub': '对赌玩家 · 赢家 1.8×',
+    'tabs.dash': '我的',
+    'tabs.dash_sub': '领奖 · 数据 · 历史',
+    'bet.label': '投注金额 (BURNED)',
+    'bet.usd_label': '美元等值 · 实时价格',
+    'bet.min': '最小',
+    'bet.max': '最大 (1%)',
+    'bet.range': '范围:',
+    'bet.balance': '余额:',
+    'bet.vrf_fee': 'VRF 费:',
+    'bet.spin': '开始',
+    'side.streak': '你的连击',
+    'side.voids': '连续空',
+    'side.wins': '连续赢',
+    'side.in_pool': '在分红池',
+    'side.streak_hint': '5 次空 → 入分红池 · 6 次赢 → 退出',
+    'side.pending': '待领取',
+    'side.token_won': '代币奖金',
+    'side.bnb_div': 'BNB 分红',
+    'loser.title': '分红池 · 失败者补偿',
+    'loser.desc': '累计 <span class="highlight">5 次空</span> 即入池,从此每笔交易税都有 <span class="highlight">BNB 分红</span> 你的一份。空的概率 40%,大部分活跃玩家 13 注左右就入池。直到 <span class="highlight">6 次赢</span> (≥2x) 才退出。',
+    'loser.heads': '个钱包共享',
+    'prize.title': '奖品轮盘 · 13 档',
+    'prize.ev': '期望值',
+    'prize.edge': '庄家优势',
+    'pvp.open': '公开',
+    'pvp.duels': '对战',
+    'pvp.refresh': '↻ 刷新',
+    'pvp.stake_label': 'PVP 押注金额 (BURNED)',
+    'pvp.usd_label': '美元等值 · 赢家拿 ~1.8×',
+    'pvp.winner_gets': '赢家拿:',
+    'pvp.cancel_delay': '取消等待:',
+    'pvp.one_hour': '1 小时',
+    'pvp.create': '开房间',
+    'pvp.creator': '房主',
+    'pvp.stake': '押注',
+    'pvp.age': '时长',
+    'pvp.action': '操作',
+    'pvp.loading': '— 加载中 —',
+    'pvp.empty': '— 暂无房间 · 你来开第一个 —',
+    'pvp.accept': '接受',
+    'pvp.cancel': '取消',
+    'pvp.cancel_locked': '等 1 时',
+    'pvp.mech_title': 'PVP 玩法',
+    'pvp.mech_desc': '两个钱包押等额 BURNED,Chainlink VRF 50/50 抛硬币决定赢家,赢家拿 90% 总额 (1.8× 押注)。5% 销毁,5% 进 PvE 池。1 小时后无人接受可取消。匿名即时对战。',
+    'dash.token_pending': '待领取代币奖金',
+    'dash.token_sub': '来自 PvE 中奖(≥2x)和 PvP 胜利。随时可领。',
+    'dash.claim_token': '领取代币',
+    'dash.bnb_pending': '待领取 BNB 分红',
+    'dash.bnb_sub': '从分红池里的你那一份。活跃钱包从每笔交易税持续累积。',
+    'dash.claim_bnb': '领取 BNB',
+    'dash.your': '你的',
+    'dash.spins': '历史',
+    'dash.history_empty': '— 连接钱包后加载历史 —',
+    'dash.scatter_title': '散财',
+    'dash.fate': '天命',
+    'dash.scatter_desc': '从奖池烧 88 个 BURNED 给 88 个伪随机地址。大部分烧进虚空(没人能控制的地址),偶尔会落到真实钱包。调用者拿 1.5× gas 返还(有上限,全局上限 0.2 BNB 后永久关闭)。',
+    'dash.scatter_btn': '⊗ 散财 88 BURNED',
+    'dash.scatter_global': '全局:',
+    'dash.scatter_used': '已用',
+    'dash.scatter_next': '下次:',
+    'footer.tagline': 'BURNED · BSC 主网 · Chainlink VRF v2.5',
+    'activity.title': '实时动态',
+    'share.brag': '— 炫耀一下 —',
+    'share.x': '分享到 X',
+    'share.download': '⬇ 保存图片',
+    'result.close': '关闭',
+    'activity.all': '全部',
+    'activity.pve': 'PVE',
+    'activity.pvp': 'PVP',
+    'activity.loading': '— 加载链上数据... —',
+    'activity.empty': '— 暂无活动 —',
+    'activity.pve_spin': '投注',
+    'activity.pve_void': '(空)',
+    'activity.pvp_create': '发起对决',
+    'activity.pvp_accept': '接受',
+    'activity.pvp_won': '赢得对决',
+    'activity.loser_in': '进入分红池',
+    'activity.loser_out': '退出分红池',
+    'result.void': '坠入虚空',
+    'result.loss': '失去一半',
+    'result.even': '原地踏步',
+    'result.win_small': '小赚一笔',
+    'result.win': '焚毁敌人',
+    'result.jackpot': '★ 大奖 · 白炽爆发 ★',
+  }
+};
+
+function t(key) {
+  const dict = I18N[currentLang] || I18N.en;
+  return dict[key] || I18N.en[key] || key;
+}
+
+function applyI18n() {
+  document.documentElement.setAttribute('lang', currentLang === 'zh' ? 'zh-CN' : 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const v = t(key);
+    // Use innerHTML for keys whose translations contain HTML (highlight spans)
+    if (v.includes('<')) el.innerHTML = v;
+    else el.textContent = v;
+  });
+  // Update language toggle highlight
+  const tog = document.getElementById('langToggle');
+  if (tog) {
+    tog.querySelector('.lang-zh').classList.toggle('lang-active', currentLang === 'zh');
+    tog.querySelector('.lang-en').classList.toggle('lang-active', currentLang === 'en');
+  }
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem(LANG_LS_KEY, lang);
+  applyI18n();
+  // Re-render dynamic content that uses currentLang strings
+  if (typeof renderActivity === 'function') renderActivity();
+  if (typeof renderHistory === 'function') renderHistory();
+  if (typeof refreshPvPRooms === 'function' && readContract) refreshPvPRooms();
+}
+
+/* =====================================================================
+ *                       Format Helpers
+ * ===================================================================== */
+function fmt(bigint, decimals = 18, places = 4) {
+  if (bigint === undefined || bigint === null) return '—';
+  try {
+    const s = ethers.formatUnits(bigint, decimals);
+    const num = parseFloat(s);
+    if (num === 0) return '0';
+    if (Math.abs(num) >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+    if (Math.abs(num) >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+    if (Math.abs(num) >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+    return num.toFixed(places).replace(/\.?0+$/, '');
+  } catch { return '—'; }
+}
+
+function fmtBNB(bigint) {
+  if (bigint === undefined || bigint === null) return '—';
+  try {
+    const num = parseFloat(ethers.formatEther(bigint));
+    if (num === 0) return '0';
+    if (num < 0.0001) return '<0.0001';
+    return num.toFixed(4).replace(/\.?0+$/, '');
+  } catch { return '—'; }
+}
+
+function fmtUsd(value) {
+  if (!value || value < 0) return '$0.00';
+  if (value < 0.01) return '<$0.01';
+  if (value < 1) return '$' + value.toFixed(3);
+  if (value < 1000) return '$' + value.toFixed(2);
+  if (value < 1e6) return '$' + (value/1e3).toFixed(2) + 'K';
+  return '$' + (value/1e6).toFixed(2) + 'M';
+}
+
+function shortAddr(a) {
+  if (!a || a === ethers.ZeroAddress) return '0x...';
+  return a.slice(0, 6) + '..' + a.slice(-4);
+}
+
+function fmtAge(seconds) {
+  if (seconds < 60) return Math.floor(seconds) + 's';
+  if (seconds < 3600) return Math.floor(seconds / 60) + 'm';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + 'h';
+  return Math.floor(seconds / 86400) + 'd';
+}
+
+/* =====================================================================
+ *                       Toast
+ * ===================================================================== */
+function showToast(msg, type = '', duration = 3000) {
+  const el = document.getElementById('toast');
+  el.innerHTML = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.className = 'toast'; }, duration);
+}
+
+/* =====================================================================
+ *                       Read-only Provider (no wallet needed)
+ * ===================================================================== */
+let readProvider = null;
+let readContract = null;
+let readToken    = null;
+let readChainlink = null;
+let readPancakeFactory = null;
+
+async function initReadProvider() {
+  // Try main RPC, fall back to others
+  const rpcList = [BSC_RPC, ...BSC_RPC_FALLBACKS];
+  for (const url of rpcList) {
+    try {
+      const p = new ethers.JsonRpcProvider(url, BSC_CHAIN_ID, { staticNetwork: true });
+      await p.getBlockNumber();  // ping
+      readProvider = p;
+      break;
+    } catch (e) { /* try next */ }
+  }
+  if (!readProvider) {
+    showToast(currentLang === 'zh' ? 'RPC 连接失败,稍后重试' : 'RPC connection failed', 'error');
+    return false;
+  }
+  readToken = new ethers.Contract(TOKEN_ADDRESS, ERC20_ABI, readProvider);
+  readChainlink = new ethers.Contract(BNB_USD_FEED, CHAINLINK_ABI, readProvider);
+  readPancakeFactory = new ethers.Contract(PANCAKE_FACTORY, PANCAKE_FACTORY_ABI, readProvider);
+  if (CONTRACT_ADDRESS) {
+    readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
+  }
+  return true;
+}
+
+/* =====================================================================
+ *                       Price Oracle
+ * ===================================================================== */
+let cachedBnbUsd = null;
+let cachedTokenBnb = null;
+let cachedTotalSupply = null;
+let lastPriceFetch = 0;
+const PRICE_CACHE_MS = 30_000;
+
+async function fetchPrices(force = false) {
+  if (!readProvider) await initReadProvider();
+  if (!readProvider) return;
+  const now = Date.now();
+  if (!force && (now - lastPriceFetch < PRICE_CACHE_MS)) return;
+
+  try {
+    // BNB/USD from Chainlink
+    const [, answer, , , ] = await readChainlink.latestRoundData();
+    const decimals = await readChainlink.decimals();
+    cachedBnbUsd = Number(answer) / Math.pow(10, Number(decimals));
+  } catch (e) {
+    console.warn('[BURNED] Chainlink BNB/USD read failed', e);
+  }
+
+  try {
+    // Token/BNB from Pancake pair (or contract if available)
+    if (readContract) {
+      const info = await readContract.getPriceInfo();
+      cachedTokenBnb = Number(ethers.formatEther(info.tokenPriceInBnb));
+    } else {
+      // Direct Pancake pool query
+      const pair = await readPancakeFactory.getPair(TOKEN_ADDRESS, WBNB);
+      if (pair && pair !== ethers.ZeroAddress) {
+        const pairContract = new ethers.Contract(pair, PANCAKE_PAIR_ABI, readProvider);
+        const [r0, r1] = await pairContract.getReserves();
+        const t0 = await pairContract.token0();
+        const tokenIs0 = t0.toLowerCase() === TOKEN_ADDRESS.toLowerCase();
+        const tokenReserve = tokenIs0 ? r0 : r1;
+        const bnbReserve = tokenIs0 ? r1 : r0;
+        if (tokenReserve > 0n) {
+          // price = bnbReserve / tokenReserve (both same decimals = 18)
+          cachedTokenBnb = Number(ethers.formatEther(bnbReserve)) / Number(ethers.formatEther(tokenReserve));
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('[BURNED] Token/BNB price read failed', e);
+  }
+
+  try {
+    cachedTotalSupply = await readToken.totalSupply();
+  } catch (e) {
+    console.warn('[BURNED] totalSupply read failed', e);
+  }
+
+  lastPriceFetch = now;
+  updateUsdEstimate();
+  updateBetRange();
+}
+
+function tokenAmountToUsd(amountTokens) {
+  if (!cachedBnbUsd || !cachedTokenBnb || !amountTokens) return null;
+  return amountTokens * cachedTokenBnb * cachedBnbUsd;
+}
+
+/* =====================================================================
+ *                       USD Estimate Hookup
+ * ===================================================================== */
+function updateUsdEstimate() {
+  // PvE bet input
+  const pveInput = document.getElementById('betInput');
+  const pveOut = document.getElementById('betUsdAmount');
+  const pveBadge = document.getElementById('betUsdEstimate');
+  if (pveInput && pveOut) {
+    const v = parseFloat(pveInput.value);
+    pveBadge.classList.remove('error');
+    if (!v || v <= 0) {
+      pveOut.textContent = '$0.00';
+    } else if (cachedTokenBnb && cachedBnbUsd) {
+      const usd = v * cachedTokenBnb * cachedBnbUsd;
+      pveOut.textContent = fmtUsd(usd);
+    } else {
+      pveOut.textContent = currentLang === 'zh' ? '价格未知' : 'price unknown';
+      pveBadge.classList.add('error');
+    }
+  }
+  // PvP stake input
+  const pvpInput = document.getElementById('pvpBetInput');
+  const pvpOut = document.getElementById('pvpUsdAmount');
+  const pvpBadge = document.getElementById('pvpUsdEstimate');
+  if (pvpInput && pvpOut) {
+    const v = parseFloat(pvpInput.value);
+    pvpBadge.classList.remove('error');
+    if (!v || v <= 0) {
+      pvpOut.textContent = '$0.00';
+    } else if (cachedTokenBnb && cachedBnbUsd) {
+      const usd = v * cachedTokenBnb * cachedBnbUsd;
+      pvpOut.textContent = fmtUsd(usd);
+      // Also update "winner gets" hint
+      const winEl = document.getElementById('pvpWinAmount');
+      if (winEl) {
+        const winAmt = v * 1.8;
+        const winUsd = winAmt * cachedTokenBnb * cachedBnbUsd;
+        winEl.textContent = winAmt.toFixed(2) + ' BURNED (' + fmtUsd(winUsd) + ')';
+      }
+    } else {
+      pvpOut.textContent = currentLang === 'zh' ? '价格未知' : 'price unknown';
+      pvpBadge.classList.add('error');
+    }
+  }
+}
+
+function updateBetRange() {
+  const max = cachedTotalSupply ? cachedTotalSupply / 100n : null;  // 1%
+  const minStr = '1';  // MIN_BET = 1e18 = 1 token
+  const maxStr = max ? fmt(max, 18, 0) : '—';
+  ['betRange', 'pvpBetRange'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = `${minStr} ~ ${maxStr}`;
+  });
+}
+
+/* =====================================================================
+ *                       Wallet Detection
+ * ===================================================================== */
+const WALLETS = [
+  {
+    id: 'okx',
+    name: 'OKX Wallet',
+    nameZh: 'OKX 钱包',
+    icon: 'OK',
+    detect: () => typeof window.okxwallet !== 'undefined',
+    provider: () => window.okxwallet,
+    deepLink: (host) => `okx://wallet/dapp/url?dappUrl=${encodeURIComponent('https://' + host)}`,
+  },
+  {
+    id: 'metamask',
+    name: 'MetaMask',
+    nameZh: 'MetaMask',
+    icon: 'MM',
+    detect: () => {
+      const e = window.ethereum;
+      if (!e) return false;
+      // MetaMask is detected if ethereum.isMetaMask AND it's not also some other wallet
+      if (e.providers) return e.providers.some(p => p.isMetaMask && !p.isOkxWallet);
+      return e.isMetaMask && !e.isOkxWallet && !e.isBinance && !e.isTrust && !e.isTokenPocket && !e.isBitKeep;
+    },
+    provider: () => {
+      const e = window.ethereum;
+      if (e.providers) return e.providers.find(p => p.isMetaMask && !p.isOkxWallet);
+      return e;
+    },
+    deepLink: (host) => `https://metamask.app.link/dapp/${host}`,
+  },
+  {
+    id: 'binance',
+    name: 'Binance Wallet',
+    nameZh: '币安钱包',
+    icon: 'B',
+    detect: () => typeof window.BinanceChain !== 'undefined',
+    provider: () => window.BinanceChain,
+    deepLink: (host) => `https://www.binance.com/en/web3wallet`,
+  },
+  {
+    id: 'trust',
+    name: 'Trust Wallet',
+    nameZh: 'Trust 钱包',
+    icon: 'TW',
+    detect: () => {
+      const e = window.ethereum;
+      if (!e) return false;
+      return e.isTrust || (e.providers && e.providers.some(p => p.isTrust));
+    },
+    provider: () => {
+      const e = window.ethereum;
+      if (e.providers) return e.providers.find(p => p.isTrust);
+      return e;
+    },
+    deepLink: (host) => `https://link.trustwallet.com/open_url?coin_id=20000714&url=${encodeURIComponent('https://' + host)}`,
+  },
+  {
+    id: 'tokenpocket',
+    name: 'TokenPocket',
+    nameZh: 'TokenPocket',
+    icon: 'TP',
+    detect: () => typeof window.tokenpocket !== 'undefined' || (window.ethereum && window.ethereum.isTokenPocket),
+    provider: () => (window.tokenpocket && window.tokenpocket.ethereum) || window.ethereum,
+    deepLink: (host) => `tpdapp://open?params=${encodeURIComponent(JSON.stringify({url: 'https://' + host, chain: 'BSC'}))}`,
+  },
+  {
+    id: 'imtoken',
+    name: 'imToken',
+    nameZh: 'imToken',
+    icon: 'IT',
+    detect: () => typeof window.imToken !== 'undefined' || (window.ethereum && window.ethereum.isImToken),
+    provider: () => window.ethereum,
+    deepLink: (host) => `imtokenv2://navigate/DappView?url=${encodeURIComponent('https://' + host)}`,
+  },
+  {
+    id: 'bitkeep',
+    name: 'Bitget Wallet',
+    nameZh: 'Bitget 钱包',
+    icon: 'BG',
+    detect: () => (window.bitkeep && window.bitkeep.ethereum) || (window.ethereum && window.ethereum.isBitKeep),
+    provider: () => (window.bitkeep && window.bitkeep.ethereum) || window.ethereum,
+    deepLink: (host) => `https://bkcode.vip?action=dapp&url=${encodeURIComponent('https://' + host)}`,
+  },
+];
+
+function isMobile() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+function inWalletBrowser() {
+  // Heuristic: in-wallet browsers usually inject ethereum directly
+  return isMobile() && typeof window.ethereum !== 'undefined';
+}
+
+function detectInstalledWallets() {
+  return WALLETS.map(w => ({ ...w, installed: w.detect() }));
+}
+
+function renderWalletList() {
+  const list = document.getElementById('walletList');
+  const detected = detectInstalledWallets();
+  // Sort: installed first
+  detected.sort((a, b) => (b.installed ? 1 : 0) - (a.installed ? 1 : 0));
+  list.innerHTML = detected.map(w => {
+    const name = currentLang === 'zh' ? w.nameZh : w.name;
+    let tag, tagClass;
+    if (w.installed) {
+      tag = currentLang === 'zh' ? '已安装' : 'INSTALLED';
+      tagClass = 'installed';
+    } else if (isMobile()) {
+      tag = currentLang === 'zh' ? '打开 APP' : 'OPEN APP';
+      tagClass = 'mobile';
+    } else {
+      tag = currentLang === 'zh' ? '未安装' : 'NOT FOUND';
+      tagClass = '';
+    }
+    return `
+      <div class="wallet-option" data-wallet="${w.id}" data-installed="${w.installed}">
+        <div class="wallet-icon">${w.icon}</div>
+        <div class="wallet-name">${name}</div>
+        <div class="wallet-tag ${tagClass}">${tag}</div>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('.wallet-option').forEach(opt => {
+    opt.addEventListener('click', () => connectWallet(opt.dataset.wallet));
+  });
+}
+
+/* =====================================================================
+ *                       Wallet State + Connect
+ * ===================================================================== */
+let walletProvider = null;
+let walletSigner   = null;
+let userAddress    = '';
+let userChainId    = 0;
+let writeContract  = null;
+let writeToken     = null;
+
+async function connectWallet(walletId) {
+  const wallet = WALLETS.find(w => w.id === walletId);
+  if (!wallet) return;
+
+  // Mobile + not in wallet browser → deep link
+  if (isMobile() && !inWalletBrowser() && !wallet.detect()) {
+    const host = window.location.host + window.location.pathname;
+    window.location.href = wallet.deepLink(host);
+    return;
+  }
+
+  if (!wallet.detect()) {
+    showToast(
+      currentLang === 'zh' ? `请安装 ${wallet.nameZh} 浏览器扩展` : `Please install ${wallet.name} extension`,
+      'error', 4000
+    );
+    return;
+  }
+
+  document.getElementById('walletPicker').classList.remove('show');
+  showToast(
+    currentLang === 'zh' ? '请在钱包中确认...' : 'Confirm in wallet...',
+    '', 2000
+  );
+
+  try {
+    const eth = wallet.provider();
+    if (!eth) throw new Error('No provider');
+    walletProvider = new ethers.BrowserProvider(eth);
+
+    // Request accounts
+    await eth.request({ method: 'eth_requestAccounts' });
+
+    // Switch to BSC if needed
+    const network = await walletProvider.getNetwork();
+    userChainId = Number(network.chainId);
+    if (userChainId !== BSC_CHAIN_ID) {
+      try {
+        await eth.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: BSC_CHAIN_HEX }]
+        });
+      } catch (switchError) {
+        if (switchError.code === 4902) {
+          // Chain not added — add it
+          await eth.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: BSC_CHAIN_HEX,
+              chainName: 'Binance Smart Chain',
+              nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+              rpcUrls: [BSC_RPC],
+              blockExplorerUrls: ['https://bscscan.com/']
+            }]
+          });
+        } else {
+          throw switchError;
+        }
+      }
+      // Re-fetch network
+      walletProvider = new ethers.BrowserProvider(eth);
+    }
+
+    walletSigner = await walletProvider.getSigner();
+    userAddress = await walletSigner.getAddress();
+    userChainId = Number((await walletProvider.getNetwork()).chainId);
+
+    if (userChainId !== BSC_CHAIN_ID) {
+      throw new Error('Not on BSC');
+    }
+
+    // Persist auto-connect
+    localStorage.setItem(AUTO_CONNECT_KEY, walletId);
+
+    // Setup write contracts
+    writeToken = new ethers.Contract(TOKEN_ADDRESS, ERC20_ABI, walletSigner);
+    if (CONTRACT_ADDRESS) {
+      writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, walletSigner);
+    }
+
+    // Listen for account/chain changes
+    eth.removeAllListeners?.('accountsChanged');
+    eth.removeAllListeners?.('chainChanged');
+    eth.on?.('accountsChanged', (accounts) => {
+      if (!accounts || accounts.length === 0) {
+        disconnectWallet();
+      } else {
+        userAddress = accounts[0];
+        updateWalletStatus();
+        refresh();
+      }
+    });
+    eth.on?.('chainChanged', () => {
+      window.location.reload();
+    });
+
+    updateWalletStatus();
+    showToast(
+      currentLang === 'zh' ? '钱包已连接 · ' + shortAddr(userAddress) : 'Connected · ' + shortAddr(userAddress),
+      'success', 3000
+    );
+    refresh();
+  } catch (err) {
+    console.error('[BURNED] connect error', err);
+    const msg = err?.code === 4001 || err?.code === 'ACTION_REJECTED'
+      ? (currentLang === 'zh' ? '用户取消' : 'User rejected')
+      : (currentLang === 'zh' ? '连接失败: ' : 'Connect failed: ') + (err?.shortMessage || err?.message || 'unknown');
+    showToast(msg, 'error', 4000);
+  }
+}
+
+function disconnectWallet() {
+  walletProvider = null;
+  walletSigner = null;
+  userAddress = '';
+  userChainId = 0;
+  writeContract = null;
+  writeToken = null;
+  localStorage.removeItem(AUTO_CONNECT_KEY);
+  updateWalletStatus();
+  refresh();
+}
+
+function updateWalletStatus() {
+  const status = document.getElementById('walletStatus');
+  const text = document.getElementById('walletStatusText');
+  const btn = document.getElementById('connectBtn');
+  if (userAddress) {
+    status.classList.add('connected');
+    text.textContent = shortAddr(userAddress);
+    btn.textContent = t('wallet.disconnect');
+    btn.dataset.action = 'disconnect';
+  } else {
+    status.classList.remove('connected');
+    text.textContent = t('wallet.disconnected');
+    btn.textContent = t('wallet.connect');
+    btn.dataset.action = 'connect';
+  }
+}
+
+async function tryAutoReconnect() {
+  const stored = localStorage.getItem(AUTO_CONNECT_KEY);
+  if (!stored) return;
+  const wallet = WALLETS.find(w => w.id === stored);
+  if (!wallet || !wallet.detect()) return;
+
+  // Silent reconnect — don't request, just check
+  try {
+    const eth = wallet.provider();
+    const accounts = await eth.request({ method: 'eth_accounts' });
+    if (accounts && accounts.length > 0) {
+      await connectWallet(stored);
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* =====================================================================
+ *                       Refresh (read state from contract)
+ * ===================================================================== */
+async function refresh() {
+  if (!readProvider) await initReadProvider();
+  await fetchPrices();
+
+  if (CONTRACT_ADDRESS) {
+    if (!readContract) readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
+    try {
+      const info = await readContract.getPriceInfo();
+      cachedTokenTaxBufferBps = info.tokenTaxBufferBps;     // ← cache for spin/PvP calc
+      cachedTotalSupply = info.maxBet * 100n;                // ← maxBet = supply/100
+      // Update stats row
+      document.getElementById('statPool').textContent = fmt(info.tokenPrizePool, 18, 1);
+      document.getElementById('statDivs').textContent = fmtBNB(info.loserPool);
+      document.getElementById('statPlayers').textContent = info.nextPvPOfferId.toString();  // placeholder until we have heads
+      updateBetRange();
+      // VRF fee
+      document.getElementById('betVrfFee').textContent = fmtBNB(info.vrfFeeNative);
+      // Loser banner
+      document.getElementById('bannerPool').textContent = fmtBNB(info.loserPool) + ' BNB';
+      // Update CA banner
+      document.getElementById('caContractAddr').textContent = CONTRACT_ADDRESS;
+      document.getElementById('caBscScan').href = 'https://bscscan.com/address/' + CONTRACT_ADDRESS;
+      document.getElementById('footerScan').href = 'https://bscscan.com/address/' + CONTRACT_ADDRESS;
+
+      // Total burned (read 0xdEaD balance)
+      try {
+        const burnedBal = await readToken.balanceOf('0x000000000000000000000000000000000000dEaD');
+        document.getElementById('statBurned').textContent = fmt(burnedBal, 18, 1);
+      } catch {}
+
+      // Loser head count
+      try {
+        const heads = await readContract.loserHeadCount();
+        document.getElementById('bannerHeads').textContent = heads.toString();
+        document.getElementById('statPlayers').textContent = heads.toString();
+      } catch {}
+    } catch (e) {
+      console.warn('[BURNED] refresh failed', e);
+    }
+  }
+
+  // User-specific
+  if (userAddress && CONTRACT_ADDRESS) {
+    try {
+      const [pendingTok, divAmt, stats, tokenBal] = await Promise.all([
+        readContract.pendingTokenWinnings(userAddress),
+        readContract.loserDividendOf(userAddress),
+        readContract.userStats(userAddress),
+        readToken.balanceOf(userAddress)
+      ]);
+      document.getElementById('yourPendingToken').textContent = fmt(pendingTok, 18, 2);
+      document.getElementById('yourPendingBnb').textContent = fmtBNB(divAmt);
+      document.getElementById('yourFails').textContent = stats.failStreak.toString();
+      document.getElementById('yourWins').textContent = stats.winStreak.toString();
+      document.getElementById('yourInPool').textContent = stats.inLoserPool ? (currentLang==='zh' ? '是' : 'YES') : (currentLang==='zh' ? '否' : 'NO');
+
+      // Dashboard claim cards
+      const tokAmt = parseFloat(ethers.formatUnits(pendingTok, 18));
+      const tokEl = document.getElementById('claimTokenAmount');
+      const tokBtn = document.getElementById('claimTokenBtn');
+      const tokCard = document.getElementById('claimTokenCard');
+      tokEl.innerHTML = (tokAmt > 0 ? fmt(pendingTok, 18, 2) : '0') + '<span class="claim-unit">BURNED</span>';
+      tokEl.classList.toggle('zero', tokAmt === 0);
+      tokBtn.disabled = tokAmt === 0;
+      tokCard.classList.toggle('has-amount', tokAmt > 0);
+
+      const divNum = parseFloat(ethers.formatEther(divAmt));
+      const divEl = document.getElementById('claimDivAmount');
+      const divBtn = document.getElementById('claimDivBtn');
+      const divCard = document.getElementById('claimDivCard');
+      divEl.innerHTML = (divNum > 0 ? fmtBNB(divAmt) : '0') + '<span class="claim-unit">BNB</span>';
+      divEl.classList.toggle('zero', divNum === 0);
+      divBtn.disabled = divNum === 0;
+      divCard.classList.toggle('has-amount', divNum > 0);
+
+      // Balance display
+      document.getElementById('betBal').textContent = fmt(tokenBal, 18, 2);
+    } catch (e) {
+      console.warn('[BURNED] user refresh failed', e);
+    }
+
+    // Refresh PvP rooms
+    await refreshPvPRooms();
+  }
+}
+
+/* =====================================================================
+ *                       PvP Rooms
+ * ===================================================================== */
+async function refreshPvPRooms() {
+  if (!readContract) return;
+  const list = document.getElementById('pvpRoomList');
+  try {
+    const nextId = await readContract.nextPvPOfferId();
+    const cap = Number(nextId);
+    if (cap === 0) {
+      list.innerHTML = `<div class="pvp-empty">${t('pvp.empty')}</div>`;
+      return;
+    }
+    // Get last 50 offers
+    const fromId = Math.max(0, cap - 50);
+    const result = await readContract.getActivePvPOffers(fromId, 50);
+    const ids = result.ids;
+    if (ids.length === 0) {
+      list.innerHTML = `<div class="pvp-empty">${t('pvp.empty')}</div>`;
+      return;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    let html = '';
+    for (let i = ids.length - 1; i >= 0; i--) {  // newest first
+      const id = ids[i];
+      const creator = result.creators[i];
+      const amount = result.amounts[i];
+      const createdAt = Number(result.createdAts[i]);
+      const age = now - createdAt;
+      const isMine = userAddress && creator.toLowerCase() === userAddress.toLowerCase();
+      const canCancel = isMine && age >= 3600;
+      const usdInfo = (cachedTokenBnb && cachedBnbUsd)
+        ? '≈ ' + fmtUsd(parseFloat(ethers.formatUnits(amount, 18)) * cachedTokenBnb * cachedBnbUsd)
+        : '';
+      html += `<div class="pvp-room ${isMine ? 'mine' : ''}">
+        <div class="room-id">#${id.toString()}</div>
+        <div class="creator">${shortAddr(creator)}${isMine ? ' ('+(currentLang==='zh'?'你':'YOU')+')' : ''}</div>
+        <div>
+          <div class="amount">${fmt(amount, 18, 2)}</div>
+          <div class="amount-prize">${usdInfo}</div>
+        </div>
+        <div class="age">${fmtAge(age)}</div>
+        <div style="text-align:right;">
+          ${isMine
+            ? `<button class="cancel-btn" data-pvp-cancel="${id}" ${canCancel ? '' : 'disabled'}>${canCancel ? t('pvp.cancel') : t('pvp.cancel_locked')}</button>`
+            : `<button class="accept-btn" data-pvp-accept="${id}">${t('pvp.accept')}</button>`
+          }
+        </div>
+      </div>`;
+    }
+    list.innerHTML = html;
+    // Wire up buttons (write actions wired in next turn)
+    list.querySelectorAll('[data-pvp-accept]').forEach(b =>
+      b.addEventListener('click', () => acceptPvP(b.dataset.pvpAccept)));
+    list.querySelectorAll('[data-pvp-cancel]').forEach(b =>
+      b.addEventListener('click', () => cancelPvP(b.dataset.pvpCancel)));
+  } catch (e) {
+    console.warn('[BURNED] PvP rooms read failed', e);
+    list.innerHTML = `<div class="pvp-empty">${currentLang==='zh' ? '— 加载失败 —' : '— LOAD FAILED —'}</div>`;
+  }
+}
+
+/* =====================================================================
+ *                       Write Actions (skeletons - filled in next turn)
+ * ===================================================================== */
+async function ensureConnected() {
+  if (!userAddress) {
+    document.getElementById('walletPicker').classList.add('show');
+    renderWalletList();
+    return false;
+  }
+  if (!CONTRACT_ADDRESS) {
+    showToast(currentLang==='zh' ? 'V2 合约还没部署 — CA 待填' : 'V2 contract not yet deployed', 'error');
+    return false;
+  }
+  return true;
+}
+
+async function spinPvE() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) {
+    showToast(currentLang==='zh' ? '合约地址未设置' : 'Contract address not set', 'error', 4000);
+    return;
+  }
+  const input = document.getElementById('betInput');
+  const v = parseFloat(input.value);
+  if (!v || v <= 0) {
+    showToast(currentLang==='zh' ? '请输入投注金额' : 'Enter bet amount', 'error');
+    return;
+  }
+  const amount = ethers.parseUnits(v.toString(), 18);
+  // Compute tokensRequired = amount × (1 + tokenTaxBufferBps/10000)
+  const buf = cachedTokenTaxBufferBps ?? 500n;
+  const tokensRequired = amount * (10000n + BigInt(buf)) / 10000n;
+  // Check balance
+  try {
+    const bal = await writeToken.balanceOf(userAddress);
+    if (bal < tokensRequired) {
+      showToast(currentLang==='zh' ? '余额不足 (需要 ' + fmt(tokensRequired,18,2) + ' BURNED)' : 'Insufficient balance (need ' + fmt(tokensRequired,18,2) + ' BURNED)', 'error', 4000);
+      return;
+    }
+    // Check allowance, approve if needed
+    const allowance = await writeToken.allowance(userAddress, CONTRACT_ADDRESS);
+    if (allowance < tokensRequired) {
+      showToast(currentLang==='zh' ? '需要授权代币...' : 'Approving token...', '', 5000);
+      // Safety: approve 0 first if existing nonzero allowance (USDT-style)
+      if (allowance > 0n) {
+        const tx0 = await writeToken.approve(CONTRACT_ADDRESS, 0n);
+        await tx0.wait();
+      }
+      // Approve a generous amount (10x) so future spins don't need re-approve
+      const approveAmount = tokensRequired * 10n;
+      const tx1 = await writeToken.approve(CONTRACT_ADDRESS, approveAmount);
+      await tx1.wait();
+      showToast(currentLang==='zh' ? '授权完成,提交投注...' : 'Approved, submitting spin...', 'success', 3000);
+    }
+    // Call spinPvE
+    const btn = document.getElementById('spinBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>SPINNING...';
+    setSpinningState(true);
+    const tx = await writeContract.spinPvE(amount, { gasLimit: 600000 });
+    showToast(currentLang==='zh' ? 'TX 已提交,等待 VRF 回调...' : 'TX submitted, waiting for VRF callback...', '', 4000);
+    const receipt = await tx.wait();
+    // Find PvESpin event to get requestId
+    const log = receipt.logs.find(l => {
+      try {
+        const parsed = writeContract.interface.parseLog(l);
+        return parsed?.name === 'PvESpin';
+      } catch { return false; }
+    });
+    let requestId = 0n;
+    if (log) {
+      const parsed = writeContract.interface.parseLog(log);
+      requestId = parsed.args[1];
+    }
+    // Save pending request to localStorage
+    saveLatestPending(requestId.toString(), v, 'pve');
+    showToast(currentLang==='zh' ? '等待 Chainlink VRF 随机数 (~30秒)...' : 'Waiting for Chainlink VRF (~30s)...', '', 6000);
+    // Wait for resolution event (handled by event subscription elsewhere)
+  } catch (err) {
+    console.error('[BURNED] spinPvE failed', err);
+    setSpinningState(false);
+    const btn = document.getElementById('spinBtn');
+    btn.disabled = false;
+    btn.textContent = t('bet.spin');
+    handleTxError(err);
+  }
+}
+
+async function createPvP() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) {
+    showToast(currentLang==='zh' ? '合约地址未设置' : 'Contract address not set', 'error', 4000);
+    return;
+  }
+  const v = parseFloat(document.getElementById('pvpBetInput').value);
+  if (!v || v <= 0) {
+    showToast(currentLang==='zh' ? '请输入投注金额' : 'Enter stake amount', 'error');
+    return;
+  }
+  const amount = ethers.parseUnits(v.toString(), 18);
+  const buf = cachedTokenTaxBufferBps ?? 500n;
+  const tokensRequired = amount * (10000n + BigInt(buf)) / 10000n;
+  try {
+    const bal = await writeToken.balanceOf(userAddress);
+    if (bal < tokensRequired) {
+      showToast(currentLang==='zh' ? '余额不足' : 'Insufficient balance', 'error', 4000);
+      return;
+    }
+    const allowance = await writeToken.allowance(userAddress, CONTRACT_ADDRESS);
+    if (allowance < tokensRequired) {
+      showToast(currentLang==='zh' ? '需要授权...' : 'Approving...', '', 5000);
+      if (allowance > 0n) await (await writeToken.approve(CONTRACT_ADDRESS, 0n)).wait();
+      await (await writeToken.approve(CONTRACT_ADDRESS, tokensRequired * 10n)).wait();
+    }
+    const btn = document.getElementById('createPvPBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>CREATING...';
+    const tx = await writeContract.createPvPOffer(amount, { gasLimit: 400000 });
+    const receipt = await tx.wait();
+    const log = receipt.logs.find(l => {
+      try { return writeContract.interface.parseLog(l)?.name === 'PvPOfferCreated'; } catch { return false; }
+    });
+    if (log) {
+      const parsed = writeContract.interface.parseLog(log);
+      showToast(currentLang==='zh' ? '挑战已创建 #' + parsed.args[0] : 'Duel created #' + parsed.args[0], 'success', 4000);
+    } else {
+      showToast(currentLang==='zh' ? '挑战已创建' : 'Duel created', 'success');
+    }
+    btn.disabled = false;
+    btn.textContent = t('pvp.create_btn');
+    document.getElementById('pvpBetInput').value = '';
+    refreshPvPRooms();
+    refresh();
+  } catch (err) {
+    console.error('[BURNED] createPvP failed', err);
+    const btn = document.getElementById('createPvPBtn');
+    btn.disabled = false;
+    btn.textContent = t('pvp.create_btn');
+    handleTxError(err);
+  }
+}
+
+async function acceptPvP(id) {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    // Read the offer to get amount
+    const offer = await readContract.pvpOffers(id);
+    const amount = offer.amountNet;
+    const buf = cachedTokenTaxBufferBps ?? 500n;
+    const tokensRequired = amount * (10000n + BigInt(buf)) / 10000n;
+    const bal = await writeToken.balanceOf(userAddress);
+    if (bal < tokensRequired) {
+      showToast(currentLang==='zh' ? '余额不足 (需要 ' + fmt(tokensRequired,18,2) + ' BURNED)' : 'Insufficient balance', 'error', 4000);
+      return;
+    }
+    const allowance = await writeToken.allowance(userAddress, CONTRACT_ADDRESS);
+    if (allowance < tokensRequired) {
+      showToast(currentLang==='zh' ? '需要授权...' : 'Approving...', '', 5000);
+      if (allowance > 0n) await (await writeToken.approve(CONTRACT_ADDRESS, 0n)).wait();
+      await (await writeToken.approve(CONTRACT_ADDRESS, tokensRequired * 10n)).wait();
+    }
+    showToast(currentLang==='zh' ? '接受挑战 #' + id + '...' : 'Accepting duel #' + id + '...', '', 4000);
+    const tx = await writeContract.acceptPvPOffer(id, { gasLimit: 500000 });
+    await tx.wait();
+    showToast(currentLang==='zh' ? '已接受 · VRF 处理中...' : 'Accepted · VRF rolling...', 'success', 5000);
+    refreshPvPRooms();
+    refresh();
+  } catch (err) {
+    console.error('[BURNED] acceptPvP failed', err);
+    handleTxError(err);
+  }
+}
+
+async function cancelPvP(id) {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    showToast(currentLang==='zh' ? '取消挑战 #' + id + '...' : 'Cancelling duel #' + id + '...', '', 3000);
+    const tx = await writeContract.cancelPvPOffer(id, { gasLimit: 200000 });
+    await tx.wait();
+    showToast(currentLang==='zh' ? '已取消,代币已退回' : 'Cancelled, tokens returned', 'success');
+    refreshPvPRooms();
+    refresh();
+  } catch (err) {
+    console.error('[BURNED] cancelPvP failed', err);
+    handleTxError(err);
+  }
+}
+
+async function claimToken() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    const btn = document.getElementById('claimTokenBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>CLAIMING...';
+    const tx = await writeContract.claimWinnings({ gasLimit: 200000 });
+    await tx.wait();
+    showToast(currentLang==='zh' ? '代币已领取' : 'Token claimed', 'success');
+    btn.disabled = false;
+    btn.textContent = t('dash.claim_token');
+    refresh();
+  } catch (err) {
+    const btn = document.getElementById('claimTokenBtn');
+    btn.disabled = false;
+    btn.textContent = t('dash.claim_token');
+    handleTxError(err);
+  }
+}
+
+async function claimBNB() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    const btn = document.getElementById('claimDivBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>CLAIMING...';
+    const tx = await writeContract.claimLoserDividend({ gasLimit: 150000 });
+    await tx.wait();
+    showToast(currentLang==='zh' ? 'BNB 分红已领取' : 'BNB dividend claimed', 'success');
+    btn.disabled = false;
+    btn.textContent = t('dash.claim_bnb');
+    refresh();
+  } catch (err) {
+    const btn = document.getElementById('claimDivBtn');
+    btn.disabled = false;
+    btn.textContent = t('dash.claim_bnb');
+    handleTxError(err);
+  }
+}
+
+async function scatterFate() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    const btn = document.getElementById('scatterBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>SCATTERING...';
+    const tx = await writeContract.scatterToFate({ gasLimit: 5000000 });
+    const receipt = await tx.wait();
+    const log = receipt.logs.find(l => {
+      try { return writeContract.interface.parseLog(l)?.name === 'ScatterFate'; } catch { return false; }
+    });
+    if (log) {
+      const parsed = writeContract.interface.parseLog(log);
+      const successCount = parsed.args[1];
+      const totalAmount = parsed.args[2];
+      const reward = parsed.args[3];
+      showToast(
+        currentLang==='zh'
+          ? `散财 ${successCount} 个地址 · 烧 ${fmt(totalAmount,18,0)} · 返还 ${fmtBNB(reward)} BNB`
+          : `Scattered to ${successCount} · burned ${fmt(totalAmount,18,0)} · refund ${fmtBNB(reward)} BNB`,
+        'success', 6000
+      );
+    }
+    btn.disabled = false;
+    btn.textContent = t('dash.scatter_btn');
+    refresh();
+  } catch (err) {
+    const btn = document.getElementById('scatterBtn');
+    btn.disabled = false;
+    btn.textContent = t('dash.scatter_btn');
+    handleTxError(err);
+  }
+}
+
+async function refundExpired() {
+  if (!await ensureConnected()) return;
+  if (!writeContract) return;
+  try {
+    // Get user's latest pending request id
+    const rid = await readContract.latestPvERequest(userAddress);
+    if (rid === 0n) {
+      showToast(currentLang==='zh' ? '没有待处理的投注' : 'No pending spin', 'error');
+      return;
+    }
+    const p = await readContract.pendingPvE(rid);
+    if (p.fulfilled || p.refunded) {
+      showToast(currentLang==='zh' ? '该投注已结算或已退款' : 'Already resolved or refunded', 'error');
+      return;
+    }
+    const now = Math.floor(Date.now()/1000);
+    const elapsed = now - Number(p.timestamp);
+    if (elapsed < 1800) {
+      const remain = 1800 - elapsed;
+      showToast(currentLang==='zh' ? `还要等 ${remain} 秒才能退款 (VRF 30 分钟超时)` : `Wait ${remain}s for refund (30min VRF timeout)`, 'error', 5000);
+      return;
+    }
+    const tx = await writeContract.refundExpired(rid, { gasLimit: 250000 });
+    await tx.wait();
+    showToast(currentLang==='zh' ? '已退款' : 'Refunded', 'success');
+    setSpinningState(false);
+    refresh();
+  } catch (err) {
+    handleTxError(err);
+  }
+}
+
+/* =====================================================================
+ *                       Helper: TX error parser
+ * ===================================================================== */
+function handleTxError(err) {
+  let msg;
+  if (err?.code === 4001 || err?.code === 'ACTION_REJECTED') {
+    msg = currentLang==='zh' ? '交易被取消' : 'Transaction rejected';
+  } else if (err?.shortMessage) {
+    msg = err.shortMessage;
+  } else if (err?.reason) {
+    msg = err.reason;
+  } else if (err?.data?.message) {
+    msg = err.data.message;
+  } else {
+    msg = err?.message || (currentLang==='zh' ? '未知错误' : 'Unknown error');
+  }
+  // Map common contract errors to friendlier messages
+  if (msg.includes('AmountOutOfRange')) {
+    msg = currentLang==='zh' ? '金额超出范围(min 1 / max 1% 总量)' : 'Amount out of range';
+  } else if (msg.includes('InsufficientPayment')) {
+    msg = currentLang==='zh' ? '代币税缓冲不足,联系 dev 调高 buffer' : 'Tax buffer too low, ask dev to increase';
+  } else if (msg.includes('AlreadyPending')) {
+    msg = currentLang==='zh' ? '你有未结算的投注' : 'You have a pending spin';
+  } else if (msg.includes('VrfReserveLow')) {
+    msg = currentLang==='zh' ? 'VRF 储备不足,等 dev 充值' : 'VRF reserve low, dev must top up';
+  } else if (msg.includes('CannotAcceptOwnOffer')) {
+    msg = currentLang==='zh' ? '不能接受自己创建的挑战' : 'Cannot accept your own offer';
+  } else if (msg.includes('OfferTooFresh')) {
+    msg = currentLang==='zh' ? '需要等 1 小时后才能取消' : 'Wait 1 hour before cancel';
+  }
+  showToast(msg, 'error', 5000);
+}
+
+function setSpinningState(spinning) {
+  const center = document.getElementById('wheelCenterLabel');
+  const sub = document.getElementById('wheelCenterSub');
+  if (spinning) {
+    center.textContent = '...';
+    sub.textContent = currentLang==='zh' ? '等待 VRF' : 'WAITING VRF';
+  } else {
+    center.textContent = 'SPIN';
+    sub.textContent = 'PVE';
+  }
+}
+
+/* =====================================================================
+ *                   History (localStorage)
+ * ===================================================================== */
+function saveLatestPending(rid, betAmount, kind) {
+  // store last bet for matching with PvEResolved event
+  localStorage.setItem('burned-pending-' + userAddress, JSON.stringify({
+    rid, betAmount, kind, ts: Date.now()
+  }));
+}
+function getPendingMeta() {
+  try {
+    return JSON.parse(localStorage.getItem('burned-pending-' + userAddress));
+  } catch { return null; }
+}
+
+function addHistory(item) {
+  if (!userAddress) return;
+  const key = HISTORY_LS_KEY + '-' + userAddress;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+  hist.unshift(item);
+  if (hist.length > 50) hist = hist.slice(0, 50);
+  localStorage.setItem(key, JSON.stringify(hist));
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!userAddress) {
+    el.innerHTML = `<div data-i18n="dash.history_empty" style="padding:48px 24px; text-align:center; color:var(--smoke); font-family:'Special Elite',monospace; letter-spacing:0.18em;">${t('dash.history_empty')}</div>`;
+    return;
+  }
+  const key = HISTORY_LS_KEY + '-' + userAddress;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+  if (hist.length === 0) {
+    el.innerHTML = `<div style="padding:48px 24px; text-align:center; color:var(--smoke); font-family:'Special Elite',monospace; letter-spacing:0.18em;">${currentLang==='zh' ? '— 暂无历史记录 —' : '— NO HISTORY YET —'}</div>`;
+    return;
+  }
+  let html = '<div style="display:grid; gap:6px;">';
+  hist.forEach(h => {
+    const tier = PRIZE_TIERS[h.tierIdx];
+    const isWin = h.tierIdx >= 3;
+    const isVoid = h.tierIdx === 0;
+    const color = isVoid ? 'var(--ash)' : isWin ? 'var(--ember)' : 'var(--bone-2)';
+    const dt = new Date(h.ts).toLocaleString();
+    html += `<div style="display:grid; grid-template-columns: 60px 80px 1fr auto; gap:12px; padding:10px 14px; background:var(--char); border-left:3px solid ${color}; border-radius:0 3px 3px 0; align-items:center;">
+      <div style="font-family:'Big Shoulders Stencil Display',sans-serif; font-weight:900; font-size:18px; color:${color};">${tier.label}</div>
+      <div style="color:var(--smoke); font-size:11px;">${h.kind.toUpperCase()}</div>
+      <div style="color:var(--bone); font-family:'VT323',monospace; font-size:14px;">
+        ${currentLang==='zh' ? '注' : 'BET'} ${parseFloat(h.bet).toFixed(2)} → ${currentLang==='zh' ? '获' : 'WON'} ${parseFloat(h.payout).toFixed(2)}
+      </div>
+      <div style="color:var(--smoke); font-size:11px;">${dt}</div>
+    </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* =====================================================================
+ *                  Live Activity Feed (everyone, on-chain)
+ * ===================================================================== */
+let activityBuffer = [];
+let activityFilter = 'all';
+const ACTIVITY_MAX = 60;
+
+function pushActivity(item, isLive = true) {
+  // Dedupe by tx hash + log index
+  if (item.id && activityBuffer.some(a => a.id === item.id)) return;
+  if (isLive) item.isNew = true;
+  activityBuffer.unshift(item);
+  if (activityBuffer.length > ACTIVITY_MAX) activityBuffer = activityBuffer.slice(0, ACTIVITY_MAX);
+  renderActivity();
+  if (isLive) {
+    setTimeout(() => { item.isNew = false; renderActivity(); }, 5000);
+  }
+}
+
+function setActivityFilter(f) {
+  activityFilter = f;
+  document.querySelectorAll('[data-activity-filter]').forEach(b =>
+    b.classList.toggle('active', b.dataset.activityFilter === f));
+  renderActivity();
+}
+
+function renderActivity() {
+  const list = document.getElementById('activityList');
+  if (!list) return;
+  const filtered = activityFilter === 'all' ? activityBuffer
+    : activityBuffer.filter(a => a.kind === activityFilter);
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="activity-empty">${t('activity.empty')}</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(renderActivityItem).join('');
+}
+
+function fmtAgoShort(ms) {
+  const s = Math.floor(ms / 1000);
+  if (s < 5)  return currentLang==='zh' ? '刚刚' : 'now';
+  if (s < 60) return s + 's';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h';
+  return Math.floor(h / 24) + 'd';
+}
+
+function renderActivityItem(a) {
+  const ago = fmtAgoShort(Date.now() - a.ts);
+  const isMine = userAddress && a.user && a.user.toLowerCase() === userAddress.toLowerCase();
+  let icon = '·', text = '', amt = '', amtClass = '';
+
+  switch (a.type) {
+    case 'pve_spin':
+      icon = '🎰';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.pve_spin')}`;
+      amt = fmt(a.amount, 18, 2);
+      break;
+    case 'pve_resolved': {
+      const tier = PRIZE_TIERS[a.prizeIdx];
+      const isWin = a.prizeIdx >= 3;
+      const isVoid = a.prizeIdx === 0;
+      icon = isVoid ? '⊗' : isWin ? '🔥' : '∼';
+      const tierClass = isVoid ? 'void-text' : 'ember-text';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> → <span class="${tierClass}">${tier.label}</span>${isVoid ? ' '+t('activity.pve_void') : ''}`;
+      if (a.payout && a.payout > 0n) { amt = '+' + fmt(a.payout, 18, 2); amtClass = 'win'; }
+      else if (a.burned && a.burned > 0n) { amt = '-' + fmt(a.burned, 18, 2) + ' 🔥'; amtClass = 'burn'; }
+      break;
+    }
+    case 'pvp_create':
+      icon = '⚔️';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.pvp_create')} #${a.offerId}`;
+      amt = fmt(a.amount, 18, 2);
+      break;
+    case 'pvp_accept':
+      icon = '🤺';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.pvp_accept')} #${a.offerId}`;
+      break;
+    case 'pvp_resolved':
+      icon = '🏆';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.pvp_won')}`;
+      amt = '+' + fmt(a.prize, 18, 2);
+      amtClass = 'win';
+      break;
+    case 'loser_in':
+      icon = '💀';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.loser_in')}`;
+      break;
+    case 'loser_out':
+      icon = '✓';
+      text = `<span class="addr">${shortAddr(a.user)}${isMine ? (currentLang==='zh' ? ' (你)' : ' (YOU)') : ''}</span> ${t('activity.loser_out')}`;
+      break;
+    default:
+      return '';
+  }
+  return `<div class="activity-item${a.isNew ? ' new' : ''}">
+    <div class="icon">${icon}</div>
+    <div class="text">${text}</div>
+    <div class="amt ${amtClass}">${amt}</div>
+    <div class="time">${ago}</div>
+  </div>`;
+}
+
+async function loadHistoricalActivity() {
+  if (!readContract) return;
+  try {
+    const currentBlock = await readProvider.getBlockNumber();
+    const fromBlock = Math.max(0, currentBlock - 8000);  // ~6.6 hours on BSC
+    const filters = [
+      ['PvESpin',          readContract.filters.PvESpin()],
+      ['PvEResolved',      readContract.filters.PvEResolved()],
+      ['PvPOfferCreated',  readContract.filters.PvPOfferCreated()],
+      ['PvPOfferAccepted', readContract.filters.PvPOfferAccepted()],
+      ['PvPResolved',      readContract.filters.PvPResolved()],
+      ['LoserEntered',     readContract.filters.LoserEntered()],
+      ['LoserExited',      readContract.filters.LoserExited()],
+    ];
+    const results = await Promise.all(filters.map(async ([name, f]) => {
+      try { return [name, await readContract.queryFilter(f, fromBlock, currentBlock)]; }
+      catch { return [name, []]; }
+    }));
+    // Merge & sort
+    const all = [];
+    results.forEach(([name, evs]) => evs.forEach(ev => all.push({ name, ev })));
+    all.sort((a, b) => b.ev.blockNumber - a.ev.blockNumber || b.ev.transactionIndex - a.ev.transactionIndex);
+    // Take recent 50
+    const slice = all.slice(0, 50);
+    // Resolve timestamps in batch (block by block, cached)
+    const blockTimes = new Map();
+    for (const item of slice) {
+      if (!blockTimes.has(item.ev.blockNumber)) {
+        try {
+          const blk = await readProvider.getBlock(item.ev.blockNumber);
+          blockTimes.set(item.ev.blockNumber, blk.timestamp * 1000);
+        } catch {
+          blockTimes.set(item.ev.blockNumber, Date.now());
+        }
+      }
+    }
+    // Build activities (in reverse so unshift gives newest-first)
+    const builtActivities = [];
+    for (const item of slice) {
+      const ts = blockTimes.get(item.ev.blockNumber);
+      const a = parseEventToActivity(item.name, item.ev, ts);
+      if (a) {
+        a.id = item.ev.transactionHash + ':' + item.ev.logIndex;
+        builtActivities.push(a);
+      }
+    }
+    // Push to buffer (oldest first so newest stays at top)
+    builtActivities.reverse().forEach(a => pushActivity(a, false));
+  } catch (e) {
+    console.warn('[BURNED] loadHistoricalActivity failed', e);
+    const list = document.getElementById('activityList');
+    if (list && activityBuffer.length === 0) {
+      list.innerHTML = `<div class="activity-empty">${t('activity.empty')}</div>`;
+    }
+  }
+}
+
+function parseEventToActivity(name, ev, ts) {
+  const a = ev.args;
+  const id = ev.transactionHash + ':' + ev.logIndex;
+  switch (name) {
+    case 'PvESpin':
+      // event PvESpin(address indexed user, uint256 indexed requestId, uint256 amount)
+      return { id, kind: 'pve', type: 'pve_spin', user: a[0], amount: a[2], ts };
+    case 'PvEResolved':
+      // event PvEResolved(address indexed user, uint256 indexed requestId, uint8 prizeIdx, uint16 multBps, uint256 payout, uint256 burned, uint256 toPool)
+      return { id, kind: 'pve', type: 'pve_resolved', user: a[0], prizeIdx: Number(a[2]),
+               payout: a[4], burned: a[5], ts };
+    case 'PvPOfferCreated':
+      // event PvPOfferCreated(uint256 indexed offerId, address indexed creator, uint256 amountNet)
+      return { id, kind: 'pvp', type: 'pvp_create', user: a[1], offerId: a[0].toString(), amount: a[2], ts };
+    case 'PvPOfferAccepted':
+      // event PvPOfferAccepted(uint256 indexed offerId, address indexed acceptor, address creator, uint256 requestId)
+      return { id, kind: 'pvp', type: 'pvp_accept', user: a[1], offerId: a[0].toString(), ts };
+    case 'PvPResolved':
+      // event PvPResolved(uint256 indexed requestId, address indexed winner, uint256 prize, uint256 burned, uint256 toPool)
+      return { id, kind: 'pvp', type: 'pvp_resolved', user: a[1], prize: a[2], ts };
+    case 'LoserEntered':
+      return { id, kind: 'pve', type: 'loser_in', user: a[0], ts };
+    case 'LoserExited':
+      return { id, kind: 'pve', type: 'loser_out', user: a[0], ts };
+  }
+  return null;
+}
+
+/* =====================================================================
+ *                       Event subscription (live)
+ * ===================================================================== */
+let eventListenersSetup = false;
+function setupEventListeners() {
+  if (eventListenersSetup || !readContract) return;
+  eventListenersSetup = true;
+
+  // PvE spin (someone submitted a spin)
+  readContract.on('PvESpin', (user, requestId, amount, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pve', type: 'pve_spin',
+      user, amount, ts: Date.now()
+    });
+  });
+
+  // PvE resolved (any player got result)
+  readContract.on('PvEResolved', (user, requestId, prizeIdx, multBps, payout, burned, toPool, ev) => {
+    const idx = Number(prizeIdx);
+    // Push to global activity feed (everyone sees)
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pve', type: 'pve_resolved',
+      user, prizeIdx: idx, payout, burned, ts: Date.now()
+    });
+    // If it's me, animate the wheel + result modal
+    if (userAddress && user.toLowerCase() === userAddress.toLowerCase()) {
+      const meta = getPendingMeta();
+      const betAmount = meta?.betAmount || 0;
+      spinWheelToTier(idx);
+      setTimeout(() => {
+        showResult(idx, parseFloat(betAmount));
+        setSpinningState(false);
+        const btn = document.getElementById('spinBtn');
+        btn.disabled = false;
+        btn.textContent = t('bet.spin');
+        addHistory({
+          tierIdx: idx, kind: 'pve',
+          bet: betAmount,
+          payout: ethers.formatUnits(payout, 18),
+          ts: Date.now()
+        });
+        refresh();
+      }, 4700);
+    } else if (idx >= 5) {  // big-win passing toast for other players
+      const tier = PRIZE_TIERS[idx];
+      showToast(currentLang==='zh' ? `🔥 ${shortAddr(user)} 中了 ${tier.label}` : `🔥 ${shortAddr(user)} hit ${tier.label}`, 'success', 3500);
+    }
+  });
+
+  // PvP offers
+  readContract.on('PvPOfferCreated', (offerId, creator, amountNet, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pvp', type: 'pvp_create',
+      user: creator, offerId: offerId.toString(), amount: amountNet, ts: Date.now()
+    });
+    refreshPvPRooms();
+  });
+  readContract.on('PvPOfferCancelled', () => { refreshPvPRooms(); });
+  readContract.on('PvPOfferAccepted', (offerId, acceptor, creator, requestId, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pvp', type: 'pvp_accept',
+      user: acceptor, offerId: offerId.toString(), ts: Date.now()
+    });
+    refreshPvPRooms();
+    if (userAddress && acceptor.toLowerCase() === userAddress.toLowerCase()) {
+      showToast(currentLang==='zh' ? '挑战已接受 · VRF 处理中' : 'Duel accepted · VRF rolling', '', 5000);
+    }
+  });
+
+  // PvP resolved
+  readContract.on('PvPResolved', (requestId, winner, prize, burned, toPool, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pvp', type: 'pvp_resolved',
+      user: winner, prize, ts: Date.now()
+    });
+    if (userAddress && winner.toLowerCase() === userAddress.toLowerCase()) {
+      showToast(currentLang==='zh' ? `🏆 你赢了 PvP! +${fmt(prize, 18, 2)} BURNED` : `🏆 You won PvP! +${fmt(prize, 18, 2)} BURNED`, 'success', 7000);
+      addHistory({
+        tierIdx: 12, kind: 'pvp-win', bet: 0,
+        payout: ethers.formatUnits(prize, 18), ts: Date.now()
+      });
+      refresh();
+    }
+  });
+
+  // Loser pool events
+  readContract.on('LoserEntered', (user, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pve', type: 'loser_in', user, ts: Date.now()
+    });
+    if (userAddress && user.toLowerCase() === userAddress.toLowerCase()) {
+      showToast(currentLang==='zh' ? '⊗ 你已进入失败者分红池 · 现在每注税都有你一份 BNB' : '⊗ You entered the dividend pool · earning BNB on every bet', 'success', 8000);
+      refresh();
+    }
+  });
+  readContract.on('LoserExited', (user, ev) => {
+    pushActivity({
+      id: ev.log.transactionHash + ':' + ev.log.index,
+      kind: 'pve', type: 'loser_out', user, ts: Date.now()
+    });
+    if (userAddress && user.toLowerCase() === userAddress.toLowerCase()) {
+      showToast(currentLang==='zh' ? '✓ 你已退出失败者池 (连胜 6 次)' : '✓ Exited dividend pool (6 wins streak)', 'success', 6000);
+      refresh();
+    }
+  });
+
+  // Burn event (for total burned counter)
+  readContract.on('Burned', () => {
+    clearTimeout(window._burnedRefreshTimer);
+    window._burnedRefreshTimer = setTimeout(() => refresh(), 2000);
+  });
+}
+
+/* =====================================================================
+ *                       Admin Panel
+ * ===================================================================== */
+function openAdminPanel() {
+  if (!userAddress) { showToast('Connect first', 'error'); return; }
+  const body = document.getElementById('adminPanelBody');
+  body.innerHTML = `
+    <div style="display:grid; gap:14px;">
+      <div>
+        <label style="font-family:'Special Elite',monospace; font-size:11px; color:var(--smoke); letter-spacing:0.18em;">SLIPPAGE (BPS, max 2000)</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" id="admSlippage" class="bet-input" value="500" style="flex:1;">
+          <button class="btn" data-admin="setSlippage">SET</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-family:'Special Elite',monospace; font-size:11px; color:var(--smoke); letter-spacing:0.18em;">TOKEN TAX BUFFER (BPS, max 3000)</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" id="admBuffer" class="bet-input" value="500" style="flex:1;">
+          <button class="btn" data-admin="setBuffer">SET</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-family:'Special Elite',monospace; font-size:11px; color:var(--smoke); letter-spacing:0.18em;">MARKET MODE</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <select id="admMode" class="bet-input" style="flex:1;">
+            <option value="0">AUTO</option>
+            <option value="1">FORCE_INTERNAL</option>
+            <option value="2">FORCE_EXTERNAL</option>
+          </select>
+          <button class="btn" data-admin="setMode">SET</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-family:'Special Elite',monospace; font-size:11px; color:var(--smoke); letter-spacing:0.18em;">FUND VRF (BNB)</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" id="admFundBnb" class="bet-input" value="0.1" step="0.01" style="flex:1;">
+          <button class="btn primary" data-admin="fundVrf">FUND</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-family:'Special Elite',monospace; font-size:11px; color:var(--smoke); letter-spacing:0.18em;">WITHDRAW DEV SHARE (BNB)</label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <input type="number" id="admWithdraw" class="bet-input" value="0" step="0.01" style="flex:1;" placeholder="0 = withdraw all">
+          <button class="btn" data-admin="withdrawDev">WITHDRAW</button>
+        </div>
+        <div style="font-size:11px; color:var(--smoke); margin-top:4px;">Pending: <span id="admPendingDev">—</span> BNB</div>
+      </div>
+      <div style="border-top:1px solid var(--line); padding-top:14px; margin-top:8px;">
+        <div style="color:var(--ember); font-family:'Big Shoulders Stencil Display',sans-serif; letter-spacing:0.18em; font-size:13px; margin-bottom:8px;">RESCUE (48H TIMELOCK)</div>
+        <div style="display:grid; gap:8px;">
+          <input type="text" id="admRescueToken" class="bet-input" placeholder="Token addr (0x0 for BNB)" style="font-size:13px;">
+          <input type="number" id="admRescueAmount" class="bet-input" placeholder="Amount (wei)">
+          <input type="text" id="admRescueTo" class="bet-input" placeholder="To address" style="font-size:13px;">
+          <button class="btn danger" data-admin="proposeRescue">PROPOSE RESCUE</button>
+        </div>
+        <div style="margin-top:10px; display:grid; grid-template-columns:1fr auto auto; gap:6px;">
+          <input type="number" id="admRescueId" class="bet-input" placeholder="Rescue ID">
+          <button class="btn" data-admin="executeRescue">EXEC</button>
+          <button class="btn danger" data-admin="cancelRescue">CANCEL</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line); padding-top:14px; margin-top:8px;">
+        <button class="btn" data-admin="ingestTax" style="width:100%;">INGEST TAX (process unaccounted BNB)</button>
+        <button class="btn" data-admin="processSwap" style="width:100%; margin-top:6px;">PROCESS PENDING SWAP</button>
+      </div>
+    </div>
+  `;
+  // Wire up
+  body.querySelectorAll('[data-admin]').forEach(b => {
+    b.addEventListener('click', () => adminAction(b.dataset.admin));
+  });
+  // Load pending dev share
+  if (readContract) {
+    readContract.pendingDevShare().then(v => {
+      const el = document.getElementById('admPendingDev');
+      if (el) el.textContent = ethers.formatUnits(v, 18);
+    }).catch(() => {});
+  }
+  document.getElementById('adminModal').classList.add('show');
+}
+
+async function adminAction(action) {
+  if (!writeContract) return;
+  try {
+    let tx;
+    switch (action) {
+      case 'setSlippage':
+        tx = await writeContract.setSwapSlippageBps(parseInt(document.getElementById('admSlippage').value));
+        break;
+      case 'setBuffer':
+        tx = await writeContract.setTokenTaxBufferBps(parseInt(document.getElementById('admBuffer').value));
+        break;
+      case 'setMode':
+        tx = await writeContract.setMarketMode(parseInt(document.getElementById('admMode').value));
+        break;
+      case 'fundVrf':
+        tx = await writeContract.fundVrf({ value: ethers.parseEther(document.getElementById('admFundBnb').value) });
+        break;
+      case 'withdrawDev':
+        const amt = parseFloat(document.getElementById('admWithdraw').value) || 0;
+        tx = await writeContract.withdrawDevShare(amt > 0 ? ethers.parseEther(amt.toString()) : ethers.MaxUint256);
+        break;
+      case 'proposeRescue':
+        tx = await writeContract.proposeRescue(
+          document.getElementById('admRescueToken').value || ethers.ZeroAddress,
+          document.getElementById('admRescueAmount').value,
+          document.getElementById('admRescueTo').value
+        );
+        break;
+      case 'executeRescue':
+        tx = await writeContract.executeRescue(parseInt(document.getElementById('admRescueId').value));
+        break;
+      case 'cancelRescue':
+        tx = await writeContract.cancelRescue(parseInt(document.getElementById('admRescueId').value));
+        break;
+      case 'ingestTax':
+        tx = await writeContract.ingestTax();
+        break;
+      case 'processSwap':
+        tx = await writeContract.processPendingSwap(0);
+        break;
+    }
+    showToast(action + ' submitted...', '', 3000);
+    await tx.wait();
+    showToast(action + ' done ✓', 'success');
+    refresh();
+  } catch (err) {
+    handleTxError(err);
+  }
+}
+
+/* =====================================================================
+ *                       Wheel + Prize Table Rendering
+ * ===================================================================== */
+function buildWheel() {
+  const svg = document.getElementById('wheelSvg');
+  const R = 250;
+  const innerR = 75;
+  let frags = '';
+
+  const MIN_DEG = 4.5;
+  const tierAngles = PRIZE_TIERS.map(t => Math.max(t.sweepDeg, MIN_DEG));
+  const totalDeg = tierAngles.reduce((a,b) => a+b, 0);
+  const scale = 360 / totalDeg;
+  const finalAngles = tierAngles.map(d => d * scale);
+
+  let currentAngle = -90 - finalAngles[0] / 2;
+  PRIZE_TIERS.forEach((tier, i) => {
+    const sweep = finalAngles[i];
+    const startAngle = currentAngle;
+    const endAngle = currentAngle + sweep;
+    const startRad = (startAngle * Math.PI) / 180;
+    const endRad = (endAngle * Math.PI) / 180;
+    const x1 = R * Math.cos(startRad), y1 = R * Math.sin(startRad);
+    const x2 = R * Math.cos(endRad), y2 = R * Math.sin(endRad);
+    const ix1 = innerR * Math.cos(startRad), iy1 = innerR * Math.sin(startRad);
+    const ix2 = innerR * Math.cos(endRad), iy2 = innerR * Math.sin(endRad);
+    const largeArc = sweep > 180 ? 1 : 0;
+    const c = TIER_COLORS[tier.idx];
+    const path = `M ${ix1} ${iy1} L ${x1} ${y1} A ${R} ${R} 0 ${largeArc} 1 ${x2} ${y2} L ${ix2} ${iy2} A ${innerR} ${innerR} 0 ${largeArc} 0 ${ix1} ${iy1} Z`;
+    frags += `<path d="${path}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5" data-tier="${tier.idx}"/>`;
+
+    const midAngle = (startAngle + endAngle) / 2;
+    const midRad = (midAngle * Math.PI) / 180;
+    const labelR = (R + innerR) / 2 + 5;
+    const lx = labelR * Math.cos(midRad);
+    const ly = labelR * Math.sin(midRad);
+    const fontSize = sweep < 6 ? 9 : sweep < 12 ? 12 : sweep < 30 ? 16 : 22;
+    const fontWeight = tier.idx <= 1 ? 700 : 900;
+    const fontFamily = tier.idx === 0 ? "'Special Elite', monospace" : "'Big Shoulders Stencil Display', sans-serif";
+    if (sweep >= MIN_DEG - 0.1) {
+      frags += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle"
+        fill="${c.text}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}"
+        transform="rotate(${midAngle + 90} ${lx} ${ly})">${tier.label}</text>`;
+    }
+    currentAngle = endAngle;
+  });
+
+  frags += `<circle cx="0" cy="0" r="${R}" fill="none" stroke="#c93410" stroke-width="3" opacity="0.5"/>`;
+  frags += `<circle cx="0" cy="0" r="${R - 4}" fill="none" stroke="#ff5018" stroke-width="0.5" opacity="0.3"/>`;
+  frags += `<circle cx="0" cy="0" r="${innerR}" fill="none" stroke="#c93410" stroke-width="2" opacity="0.6"/>`;
+
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * 360 - 90;
+    const ar = (a * Math.PI) / 180;
+    const sx = (R + 8) * Math.cos(ar), sy = (R + 8) * Math.sin(ar);
+    frags += `<circle cx="${sx}" cy="${sy}" r="2" fill="#c93410" opacity="0.7"/>`;
+  }
+
+  svg.innerHTML = frags;
+}
+
+function buildPrizeTable() {
+  const grid = document.getElementById('prizeGrid');
+  let html = '';
+  PRIZE_TIERS.forEach(t => {
+    const probPct = (t.prob / 100).toFixed(t.prob < 100 ? 2 : t.prob < 500 ? 1 : 0);
+    html += `<div class="prize-cell" data-tier="${t.idx}">
+      <div class="mult">${t.label}</div>
+      <div class="prob">${probPct}%</div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function spinWheelToTier(tierIdx) {
+  const MIN_DEG = 4.5;
+  const tierAngles = PRIZE_TIERS.map(t => Math.max(t.sweepDeg, MIN_DEG));
+  const totalDeg = tierAngles.reduce((a,b) => a+b, 0);
+  const scale = 360 / totalDeg;
+  const finalAngles = tierAngles.map(d => d * scale);
+
+  let cursor = -90 - finalAngles[0] / 2;
+  for (let i = 0; i < tierIdx; i++) cursor += finalAngles[i];
+  const targetCenterAngle = cursor + finalAngles[tierIdx] / 2;
+  const rotation = -90 - targetCenterAngle + 360 * 5;
+  const jitter = (Math.random() - 0.5) * (finalAngles[tierIdx] * 0.6);
+  const rotor = document.getElementById('wheelRotor');
+  rotor.style.transform = `rotate(${rotation + jitter}deg)`;
+}
+
+function showResult(tierIdx, betAmount) {
+  const tier = PRIZE_TIERS[tierIdx];
+  const multBps = tier.multBps;
+  const payout = (betAmount * multBps) / 100;
+  const modal = document.getElementById('resultModal');
+  const multEl = document.getElementById('resultMult');
+  const amtEl = document.getElementById('resultAmount');
+  const msgEl = document.getElementById('resultMsg');
+  const shareBlock = document.getElementById('shareBlock');
+
+  multEl.textContent = tier.label;
+  multEl.className = 'result-mult';
+  if (multBps === 0) {
+    multEl.classList.add('void');
+    msgEl.textContent = t('result.void');
+  } else if (multBps < 100) {
+    multEl.classList.add('loss');
+    msgEl.textContent = t('result.loss');
+  } else if (multBps === 100) {
+    multEl.classList.add('even');
+    msgEl.textContent = t('result.even');
+  } else if (multBps < 500) {
+    multEl.classList.add('win');
+    msgEl.textContent = t('result.win_small');
+  } else if (multBps < 2000) {
+    multEl.classList.add('win');
+    msgEl.textContent = t('result.win');
+  } else {
+    multEl.classList.add('big-win');
+    msgEl.textContent = t('result.jackpot');
+  }
+  amtEl.textContent = (multBps === 0 ? '0' : payout.toFixed(2)) + ' BURNED';
+
+  // Show share buttons only on 2x or higher (real wins)
+  const isWin = multBps >= 200;
+  shareBlock.style.display = isWin ? 'block' : 'none';
+  if (isWin) {
+    // Pre-render canvas image
+    renderShareImage(tierIdx, betAmount, payout);
+    // Wire share buttons (replace handlers each time to capture latest state)
+    document.getElementById('shareXBtn').onclick = () => shareToX(tierIdx, betAmount, payout);
+    document.getElementById('shareImgBtn').onclick = () => downloadShareImage(tierIdx);
+  }
+
+  modal.classList.add('show');
+}
+
+/* =====================================================================
+ *                       Share to X (with auto-generated image)
+ * ===================================================================== */
+function renderShareImage(tierIdx, betAmount, payout) {
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1200, H = 675;
+  const tier = PRIZE_TIERS[tierIdx];
+
+  // ── Background: warm-black with radial glow ──
+  ctx.fillStyle = '#0a0606';
+  ctx.fillRect(0, 0, W, H);
+  // Radial glow centered around the multiplier
+  const glow = ctx.createRadialGradient(W/2, H/2-20, 50, W/2, H/2, 600);
+  glow.addColorStop(0, 'rgba(255, 80, 24, 0.35)');
+  glow.addColorStop(0.4, 'rgba(201, 52, 16, 0.18)');
+  glow.addColorStop(1, 'rgba(10, 6, 6, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── Subtle grid texture ──
+  ctx.strokeStyle = 'rgba(74, 58, 46, 0.18)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // ── Top bar: BURNED brand + label ──
+  ctx.font = '900 36px "Big Shoulders Stencil Display", "Arial Black", sans-serif';
+  ctx.fillStyle = '#ff5018';
+  ctx.textBaseline = 'top';
+  ctx.fillText('BURNED', 60, 50);
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#c9b896';
+  ctx.fillText('THE ON-CHAIN INCINERATOR', 60, 95);
+  // Top right: domain placeholder
+  ctx.font = '500 16px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#6b574a';
+  ctx.textAlign = 'right';
+  ctx.fillText('BSC · CHAINLINK VRF', W - 60, 95);
+  ctx.textAlign = 'left';
+
+  // ── Center: HUGE multiplier ──
+  // Determine color by tier
+  const color = tierIdx === 0 ? '#4a3a2e' :
+                tierIdx === 1 ? '#a02c0e' :
+                tierIdx === 2 ? '#c9b896' :
+                tierIdx < 5 ? '#ff5018' :
+                tierIdx < 8 ? '#ffb060' :
+                '#fff5e8';
+  const glowColor = tierIdx >= 8 ? 'rgba(255, 245, 232, 0.55)' :
+                    tierIdx >= 3 ? 'rgba(255, 80, 24, 0.55)' :
+                    'rgba(160, 44, 14, 0.4)';
+
+  // Draw with multiple shadow passes for stencil effect
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = 60;
+  ctx.font = '900 280px "Big Shoulders Stencil Display", "Impact", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tier.label, W/2, H/2 - 40);
+  ctx.shadowBlur = 0;
+
+  // ── Below mult: payout amount ──
+  ctx.font = '700 56px "Big Shoulders Stencil Display", sans-serif';
+  ctx.fillStyle = '#ff5018';
+  ctx.fillText('+' + payout.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' BURNED', W/2, H/2 + 130);
+
+  // ── Tagline at bottom: bet → won ──
+  ctx.font = '500 22px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#c9b896';
+  const betStr = betAmount.toLocaleString(undefined, {maximumFractionDigits: 2});
+  const profitStr = (payout - betAmount).toLocaleString(undefined, {maximumFractionDigits: 2, signDisplay: 'always'});
+  ctx.fillText(`BET ${betStr}  →  WON ${payout.toFixed(2)}  ·  PROFIT ${profitStr}`, W/2, H - 100);
+
+  // ── Bottom edge: branding + handle ──
+  ctx.font = '700 20px "Big Shoulders Stencil Display", sans-serif';
+  ctx.fillStyle = '#6b574a';
+  ctx.textAlign = 'left';
+  ctx.fillText('BURN OR BE BURNED', 60, H - 50);
+  ctx.textAlign = 'right';
+  ctx.fillText('@SHUONCHIANX', W - 60, H - 50);
+
+  // Side accents - vertical lines
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#ff5018');
+  grad.addColorStop(1, '#401006');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 4, H);
+  ctx.fillRect(W - 4, 0, 4, H);
+}
+
+function shareToX(tierIdx, betAmount, payout) {
+  const tier = PRIZE_TIERS[tierIdx];
+  const profit = payout - betAmount;
+  const profitStr = profit.toLocaleString(undefined, {maximumFractionDigits: 2});
+  const lines = currentLang === 'zh'
+    ? [
+        `🔥 刚在 BURNED 焚烬轮盘中了 ${tier.label}!`,
+        ``,
+        `投注 ${betAmount.toFixed(2)} → 获得 ${payout.toFixed(2)} BURNED`,
+        `净赚 +${profitStr} BURNED`,
+        ``,
+        `链上轮盘 · Chainlink VRF · 烧或者被烧 🎰`,
+      ]
+    : [
+        `🔥 Just hit ${tier.label} on BURNED!`,
+        ``,
+        `Bet ${betAmount.toFixed(2)} → Won ${payout.toFixed(2)} BURNED`,
+        `Profit +${profitStr} BURNED`,
+        ``,
+        `On-chain roulette · Chainlink VRF · Burn or be burned 🎰`,
+      ];
+  const text = lines.join('\n');
+  const url = window.location.origin + window.location.pathname;
+  // Try Web Share API first (mobile + image attachment)
+  const canvas = document.getElementById('shareCanvas');
+  if (navigator.share && navigator.canShare && canvas) {
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], 'burned-win.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'BURNED · ' + tier.label,
+            text: text + '\n\n' + url,
+            files: [file]
+          });
+          return;
+        }
+      } catch (e) {
+        // User cancelled or unsupported, fall through to intent URL
+        if (e.name !== 'AbortError') {
+          openTwitterIntent(text, url);
+          downloadShareImage(tierIdx);
+        }
+        return;
+      }
+      // Fallback even if canShare false
+      openTwitterIntent(text, url);
+      downloadShareImage(tierIdx);
+    }, 'image/png');
+  } else {
+    // Desktop: download image, then open Twitter intent
+    downloadShareImage(tierIdx);
+    setTimeout(() => openTwitterIntent(text, url), 500);
+    showToast(currentLang === 'zh'
+      ? '图片已下载,Twitter 已打开 — 拖图到推文里发送'
+      : 'Image downloaded, Twitter opened — drag image into tweet', '', 6000);
+  }
+}
+
+function openTwitterIntent(text, url) {
+  const intentUrl = 'https://twitter.com/intent/tweet?text=' +
+    encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+  window.open(intentUrl, '_blank', 'noopener');
+}
+
+function downloadShareImage(tierIdx) {
+  const canvas = document.getElementById('shareCanvas');
+  const tier = PRIZE_TIERS[tierIdx];
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `burned-${tier.label.replace('×','x')}-${Date.now()}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+}
+
+/* =====================================================================
+ *                       Tab Switching
+ * ===================================================================== */
+function switchTab(tab) {
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${tab}`));
+  if (tab === 'pvp') refreshPvPRooms();
+}
+
+/* =====================================================================
+ *                       Wire up
+ * ===================================================================== */
+document.querySelectorAll('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// Language toggle
+document.getElementById('langToggle').addEventListener('click', () => {
+  setLang(currentLang === 'zh' ? 'en' : 'zh');
+  // Re-render dynamic UI
+  updateWalletStatus();
+  updateUsdEstimate();
+  refreshPvPRooms();
+});
+
+// CA copy buttons
+document.querySelectorAll('.ca-banner .copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.copy;
+    const text = document.getElementById(targetId).textContent.trim();
+    if (text.startsWith('—') || !text) {
+      showToast(currentLang==='zh' ? '地址未设置' : 'Address not set', 'error');
+      return;
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() =>
+        showToast((currentLang==='zh' ? '已复制: ' : 'Copied: ') + text.slice(0, 12) + '...', 'success'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(currentLang==='zh' ? '已复制' : 'Copied', 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+});
+
+// Modal close
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('show'));
+});
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('show'); });
+});
+
+// Connect button
+document.getElementById('connectBtn').addEventListener('click', () => {
+  if (userAddress) {
+    disconnectWallet();
+  } else {
+    document.getElementById('walletPicker').classList.add('show');
+    renderWalletList();
+  }
+});
+
+// Bet input → USD estimate (debounced)
+let betEstimateTimer = null;
+['betInput', 'pvpBetInput'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', () => {
+      clearTimeout(betEstimateTimer);
+      betEstimateTimer = setTimeout(updateUsdEstimate, 80);
+    });
+  }
+});
+
+// Quick bet buttons
+document.querySelectorAll('.bet-quick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.closest('.tab-content').id === 'tab-pve' ? 'betInput' : 'pvpBetInput';
+    const input = document.getElementById(target);
+    const max = cachedTotalSupply ? Number(ethers.formatUnits(cachedTotalSupply / 100n, 18)) : 0;
+    const action = btn.dataset.bet;
+    if (action === 'min') input.value = '1';
+    else if (action === '10p') input.value = (max * 0.1).toFixed(0);
+    else if (action === '25p') input.value = (max * 0.25).toFixed(0);
+    else if (action === '50p') input.value = (max * 0.5).toFixed(0);
+    else if (action === 'max') input.value = max.toFixed(0);
+    updateUsdEstimate();
+  });
+});
+
+// Spin / Create / Claim / Scatter
+document.getElementById('spinBtn').addEventListener('click', spinPvE);
+document.getElementById('createPvPBtn').addEventListener('click', createPvP);
+document.getElementById('claimTokenBtn').addEventListener('click', claimToken);
+document.getElementById('claimDivBtn').addEventListener('click', claimBNB);
+document.getElementById('scatterBtn').addEventListener('click', scatterFate);
+document.getElementById('refreshRoomsBtn').addEventListener('click', () => refreshPvPRooms());
+document.getElementById('resultClose').addEventListener('click', () => {
+  document.getElementById('resultModal').classList.remove('show');
+});
+
+/* =====================================================================
+ *                       Init
+ * ===================================================================== */
+async function init() {
+  applyI18n();
+  document.getElementById('caTokenAddr').textContent = TOKEN_ADDRESS;
+  buildWheel();
+  buildPrizeTable();
+  updateWalletStatus();
+  await initReadProvider();
+  await fetchPrices(true);
+  await refresh();
+  setupEventListeners();
+  renderHistory();
+  renderActivity();                           // initial render (empty state)
+  loadHistoricalActivity();                   // fire-and-forget historical load
+  // Filter buttons
+  document.querySelectorAll('[data-activity-filter]').forEach(b => {
+    b.addEventListener('click', () => setActivityFilter(b.dataset.activityFilter));
+  });
+  // Auto-tick "time ago" labels every 30s
+  setInterval(() => renderActivity(), 30_000);
+  // Periodic refresh
+  setInterval(() => fetchPrices(), PRICE_CACHE_MS);
+  setInterval(() => refresh(), 30_000);
+  setInterval(() => { if (document.getElementById('tab-pvp').classList.contains('active')) refreshPvPRooms(); }, 8_000);
+  // Auto-reconnect
+  setTimeout(tryAutoReconnect, 600);
+  // Long-press logo opens admin (5 wallets need this trigger)
+  let pressTimer;
+  document.querySelector('.brand .mark')?.addEventListener('mousedown', () => {
+    pressTimer = setTimeout(() => { if (userAddress) openAdminPanel(); }, 1500);
+  });
+  document.querySelector('.brand .mark')?.addEventListener('mouseup', () => clearTimeout(pressTimer));
+  document.querySelector('.brand .mark')?.addEventListener('mouseleave', () => clearTimeout(pressTimer));
+  document.querySelector('.brand .mark')?.addEventListener('touchstart', () => {
+    pressTimer = setTimeout(() => { if (userAddress) openAdminPanel(); }, 1500);
+  });
+  document.querySelector('.brand .mark')?.addEventListener('touchend', () => clearTimeout(pressTimer));
+}
+
+init();
+
+</script>
+</body>
+</html>
